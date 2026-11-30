@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   ShoppingBag, 
   User, 
@@ -459,6 +460,55 @@ export const Header = ({
               )}
             </div>
 
+            {/* Mobile Quick Sign In / Profile Button (Always directly accessible on mobile) */}
+            <div className="mobile-auth-quick-btn hide-on-desktop" style={{ display: 'none' }}>
+              {currentUser ? (
+                <button
+                  onClick={currentUser.role === 'artisan' ? onOpenArtisanDash : onOpenCustomerOrders}
+                  className="btn-sheen"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 12px',
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: 'var(--accent-indigo)',
+                    color: '#FFF',
+                    border: 'none',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                  title={currentUser.role === 'artisan' ? "Artisan Studio" : "My Orders"}
+                >
+                  <User size={13} />
+                  <span>{currentUser.role === 'artisan' ? "Studio" : (currentUser.name || 'Patron').split(' ')[0]}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={onOpenAuth}
+                  className="btn-sheen"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 14px',
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: 'var(--accent-indigo)',
+                    color: '#FFF',
+                    border: 'none',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                  title="Sign In"
+                >
+                  <User size={13} />
+                  <span>Sign In</span>
+                </button>
+              )}
+            </div>
+
             {/* Mobile Hamburger Menu Toggle Button */}
             <button
               className="btn-icon mobile-menu-toggle"
@@ -473,20 +523,48 @@ export const Header = ({
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
+      {/* Fullscreen Mobile Navigation Drawer mounted via Portal to escape any header clipping */}
+      {typeof document !== 'undefined' && mobileMenuOpen && createPortal(
         <div 
           className="mobile-nav-overlay"
           onClick={() => setMobileMenuOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile Navigation"
+          aria-label="Mobile Navigation Drawer"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 999999,
+            backgroundColor: 'rgba(14, 18, 26, 0.75)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
+            display: 'flex',
+            justifyContent: 'flex-end',
+            animation: 'fadeIn 0.2s ease'
+          }}
         >
-          <div className="mobile-nav-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="mobile-nav-header">
+          <div 
+            className="mobile-nav-panel" 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '350px',
+              height: '100%',
+              backgroundColor: 'var(--bg-surface)',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: '20px',
+              overflowY: 'auto',
+              boxShadow: '-10px 0 36px rgba(0, 0, 0, 0.35)',
+              position: 'relative',
+              animation: 'slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+            }}
+          >
+            {/* Drawer Header */}
+            <div className="mobile-nav-header" style={{ marginBottom: '14px', paddingBottom: '14px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '22px' }}>🪷</span>
-                <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <span style={{ fontSize: '24px' }}>🪷</span>
+                <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   {t('brand_name')}
                 </span>
               </div>
@@ -494,13 +572,148 @@ export const Header = ({
                 className="modal-close-btn" 
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '50%',
+                  backgroundColor: 'var(--bg-surface-subtle)',
+                  border: '1px solid var(--border-subtle)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer'
+                }}
               >
                 <X size={20} />
               </button>
             </div>
 
-            {/* Primary Journey Links */}
-            <nav className="mobile-nav-links">
+            {/* TOP PRIORITY: User Account & Login Area */}
+            <div style={{
+              padding: '16px',
+              backgroundColor: 'var(--bg-surface-subtle)',
+              borderRadius: 'var(--radius-md)',
+              border: '1.5px solid var(--border-strong)',
+              marginBottom: '20px'
+            }}>
+              {currentUser ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '50%',
+                      backgroundColor: 'var(--accent-indigo)',
+                      color: '#FFF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 700,
+                      fontSize: '1rem',
+                      flexShrink: 0
+                    }}>
+                      {(currentUser.name || currentUser.displayName || 'U')[0].toUpperCase()}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {currentUser.name || currentUser.displayName || 'Member'}
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--accent-ochre)', fontWeight: 600 }}>
+                        {currentUser.role === 'artisan' ? 'Master Artisan' : 'Conscious Collector'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    {currentUser.role === 'artisan' ? (
+                      <button 
+                        className="btn-primary" 
+                        onClick={() => { setMobileMenuOpen(false); onOpenArtisanDash?.(); }}
+                        style={{ flex: 1, padding: '9px 12px', fontSize: '0.86rem', justifyContent: 'center' }}
+                      >
+                        Enter Studio
+                      </button>
+                    ) : (
+                      <button 
+                        className="btn-primary" 
+                        onClick={() => { setMobileMenuOpen(false); onOpenCustomerOrders?.(); }}
+                        style={{ flex: 1, padding: '9px 12px', fontSize: '0.86rem', justifyContent: 'center' }}
+                      >
+                        My Orders
+                      </button>
+                    )}
+
+                    {onSignOut && (
+                      <button
+                        className="btn-secondary"
+                        onClick={() => { setMobileMenuOpen(false); onSignOut(); }}
+                        style={{ padding: '9px 14px', fontSize: '0.84rem', color: 'var(--accent-rose)', borderColor: 'rgba(198, 99, 118, 0.4)' }}
+                        title="Sign Out"
+                      >
+                        <LogOut size={15} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    Sign in to your Master Artisan Studio or access tracked patron orders:
+                  </div>
+                  <button 
+                    className="btn-primary" 
+                    onClick={() => { setMobileMenuOpen(false); onOpenAuth?.(); }}
+                    style={{ width: '100%', justifyContent: 'center', padding: '11px', fontSize: '0.92rem', gap: '8px' }}
+                  >
+                    <User size={16} />
+                    <span>{t('btn_signin')} / Register</span>
+                  </button>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '2px' }}>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMobileMenuOpen(false);
+                        try {
+                          const { login } = await import('../services/apiAuth');
+                          await login('patron@aaroh.in', 'Password@123');
+                          window.location.reload();
+                        } catch {
+                          onOpenAuth?.();
+                        }
+                      }}
+                      className="btn-secondary"
+                      style={{ padding: '8px 6px', fontSize: '0.76rem', justifyContent: 'center', borderColor: 'var(--accent-indigo)', fontWeight: 700 }}
+                    >
+                      <span>⚡ Demo Patron</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMobileMenuOpen(false);
+                        try {
+                          const { login } = await import('../services/apiAuth');
+                          await login('dulari@aaroh.in', 'Password@123');
+                          window.location.reload();
+                        } catch {
+                          onOpenAuth?.();
+                        }
+                      }}
+                      className="btn-secondary"
+                      style={{ padding: '8px 6px', fontSize: '0.76rem', justifyContent: 'center', borderColor: 'var(--accent-olive)', fontWeight: 700 }}
+                    >
+                      <span>⚡ Demo Artisan</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Navigation Index */}
+            <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '8px' }}>
+              Index & Cultural Journey
+            </div>
+
+            <nav className="mobile-nav-links" style={{ marginBottom: '18px' }}>
               <button 
                 className={`mobile-nav-item ${activeSection === 'cover' ? 'active' : ''}`}
                 onClick={() => {
@@ -510,7 +723,7 @@ export const Header = ({
                 }}
               >
                 <span>🪷</span>
-                <span>{t('nav_cover')}</span>
+                <span>1. Cover • वस्त्र आवरण</span>
               </button>
 
               <button 
@@ -522,7 +735,7 @@ export const Header = ({
                 }}
               >
                 <span>📜</span>
-                <span>{t('nav_vision')}</span>
+                <span>2. Our Vision • धरोहर दर्शन</span>
               </button>
 
               <button 
@@ -534,7 +747,7 @@ export const Header = ({
                 }}
               >
                 <span>🏺</span>
-                <span>{t('nav_explore')}</span>
+                <span>3. Explore Crafts • हस्तकला बाज़ार</span>
               </button>
 
               <button 
@@ -546,14 +759,14 @@ export const Header = ({
                 }}
               >
                 <span>✨</span>
-                <span>{t('nav_commissions')}</span>
+                <span>4. Custom Commissions • विशेष कलाकृति</span>
               </button>
             </nav>
 
-            {/* Quick Access Portals */}
-            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '16px' }}>
+            {/* Quick Access Portals & Guides */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginBottom: '18px' }}>
               <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                Cultural Portals & Tools
+                Cultural Guides & Portals
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -584,7 +797,7 @@ export const Header = ({
                   }}
                 >
                   <Compass size={16} color="var(--accent-indigo)" />
-                  <span>Visual Craft Recognition</span>
+                  <span>Visual Craft Recognition & Archives</span>
                 </button>
 
                 <button 
@@ -614,8 +827,8 @@ export const Header = ({
               </div>
             </div>
 
-            {/* Mobile Preferences (Theme, Language, Motion) */}
-            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '16px' }}>
+            {/* Display & Language Preferences */}
+            <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
               <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', marginBottom: '12px' }}>
                 Display & Language Preferences
               </div>
@@ -676,65 +889,9 @@ export const Header = ({
                 ))}
               </div>
             </div>
-
-            {/* User Actions */}
-            <div style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid var(--border-subtle)' }}>
-              {currentUser ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px', backgroundColor: 'var(--bg-surface-subtle)', borderRadius: 'var(--radius-sm)' }}>
-                    <User size={18} color="var(--accent-indigo)" />
-                    <div style={{ flex: 1, overflow: 'hidden' }}>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                        {currentUser.name || currentUser.displayName || 'Member'}
-                      </div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                        {currentUser.role === 'artisan' ? 'Master Artisan' : 'Patron'}
-                      </div>
-                    </div>
-                  </div>
-
-                  {currentUser.role === 'artisan' ? (
-                    <button 
-                      className="btn-primary" 
-                      onClick={() => { setMobileMenuOpen(false); onOpenArtisanDash?.(); }}
-                      style={{ width: '100%', justifyContent: 'center' }}
-                    >
-                      <span>{t('btn_artisan_dashboard')}</span>
-                    </button>
-                  ) : (
-                    <button 
-                      className="btn-secondary" 
-                      onClick={() => { setMobileMenuOpen(false); onOpenCustomerOrders?.(); }}
-                      style={{ width: '100%', justifyContent: 'center' }}
-                    >
-                      <span>{t('nav_customer_dashboard') || "My Collection & Orders"}</span>
-                    </button>
-                  )}
-
-                  {onSignOut && (
-                    <button
-                      className="btn-secondary"
-                      onClick={() => { setMobileMenuOpen(false); onSignOut(); }}
-                      style={{ width: '100%', justifyContent: 'center', color: 'var(--accent-rose)', borderColor: 'rgba(198, 99, 118, 0.3)' }}
-                    >
-                      <LogOut size={15} />
-                      <span>Sign Out</span>
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <button 
-                  className="btn-primary" 
-                  onClick={() => { setMobileMenuOpen(false); onOpenAuth?.(); }}
-                  style={{ width: '100%', justifyContent: 'center' }}
-                >
-                  <User size={16} />
-                  <span>{t('btn_signin')}</span>
-                </button>
-              )}
-            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

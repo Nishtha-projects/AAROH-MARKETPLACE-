@@ -1337,3 +1337,37 @@ body.rtl {
 :lang(ar), html[lang="ar"], body[lang="ar"] {
   font-family: 'Noto Sans Arabic', var(--font-sans), sans-serif;
 }
+
+/* ==========================================================================
+   Mobile Product & Catalog Immediate Visibility Guarantees
+   ========================================================================== */
+.product-card {
+  opacity: 1;
+}
+
+.product-image {
+  min-height: 180px;
+  background-color: var(--bg-surface-subtle);
+  object-fit: cover;
+  width: 100%;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .product-card,
+  .category-pills-wrap,
+  .explore-filter-bar,
+  .scroll-reveal,
+  .scroll-reveal-left,
+  .scroll-reveal-right,
+  .scroll-reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  .mobile-auth-quick-btn {
+    display: inline-flex !important;
+  }
+}
+

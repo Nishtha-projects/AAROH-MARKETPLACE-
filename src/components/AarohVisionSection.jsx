@@ -5,7 +5,7 @@ import { getTranslation } from '../data/translations';
 export const AarohVisionSection = ({ lang, onScrollToExplore }) => {
   const t = (k) => getTranslation(lang, k);
   const sectionRef = useRef(null);
-  const [isInView, setIsInView] = useState(false);
+  const [isInView, setIsInView] = useState(true);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -14,7 +14,7 @@ export const AarohVisionSection = ({ lang, onScrollToExplore }) => {
           setIsInView(true);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.05 }
     );
 
     if (sectionRef.current) {

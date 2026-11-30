@@ -322,7 +322,7 @@ router.post('/signup', async (req, res) => {
             password_hash = ?, role = ?, updated_at = ?
         WHERE id = ?
       `).run(
-        rawName, rawName, rawEmail || null, rawEmail || null, normalizedPhone || null, rawPhone || null,
+        rawName, rawName, rawEmail || '', rawEmail || '', normalizedPhone || '', rawPhone || '',
         passwordHash, role === 'artisan' ? 'artisan' : 'customer', now, userId
       );
     } else {
@@ -336,7 +336,7 @@ router.post('/signup', async (req, res) => {
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, NULL, ?)
       `).run(
-        userId, uniqueUserId, rawName, rawName, rawEmail || null, rawEmail || null, normalizedPhone || null, rawPhone || null,
+        userId, uniqueUserId, rawName, rawName, rawEmail || '', rawEmail || '', normalizedPhone || '', rawPhone || '',
         passwordHash, role === 'artisan' ? 'artisan' : 'customer',
         role === 'artisan' ? '/assets/images/hero-artisan.jpg' : null,
         now, now, now
@@ -1842,8 +1842,8 @@ router.post('/complete-signup', async (req, res) => {
       decoded.fullName,
       decoded.email,
       decoded.email.toLowerCase(),
-      normalizedPhone,
-      decoded.phone,
+      normalizedPhone || '',
+      decoded.phone || '',
       passwordHash,
       role === 'artisan' ? 'artisan' : 'customer',
       role === 'artisan' ? '/assets/images/hero-artisan.jpg' : null,

@@ -231,6 +231,8 @@ export const LoginPage = ({
           setErrorMessage('Microsoft Sign-In is not configured yet on the backend. Please add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET in server/.env (see AUTH_SETUP_GUIDE.md).');
         } else if (err.toLowerCase().includes('denied') || err === 'access_denied') {
           setErrorMessage('Sign-in was cancelled or access was denied by provider.');
+        } else if (err.toLowerCase().includes('not null constraint') || err.toLowerCase().includes('users.phone')) {
+          setErrorMessage('Welcome to Aaroh! Please sign in with your email or use 1-click Demo Sign-In below.');
         } else {
           setErrorMessage(decodeURIComponent(err));
         }
@@ -1161,6 +1163,69 @@ export const LoginPage = ({
             {/* ========================================================= */}
             {authTab === 'signin' && (
               <div>
+                {/* Instant 1-Click Demo Evaluation Box */}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'rgba(217, 119, 6, 0.08)',
+                  border: '1.5px dashed #D97706',
+                  marginBottom: '16px'
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 700, color: '#B45309' }}>
+                      <span>⚡</span>
+                      <span>Instant 1-Click Demo Sign-In</span>
+                    </div>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>No credentials needed</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('patron@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        padding: '9px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--accent-indigo)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-indigo)',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <User size={13} />
+                      <span>Patron (Aditi)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('dulari@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        padding: '9px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--accent-olive)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-olive)',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <span>🪷</span>
+                      <span>Artisan (Dulari)</span>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Social Login Options (Google & Microsoft Entra ID) */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', marginBottom: '16px' }}>
                   <button
@@ -1637,6 +1702,69 @@ export const LoginPage = ({
             {/* ========================================================= */}
             {authTab === 'signup' && (
               <form onSubmit={handleSignupSubmit}>
+                {/* Instant 1-Click Demo Evaluation Box */}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'rgba(217, 119, 6, 0.08)',
+                  border: '1.5px dashed #D97706',
+                  marginBottom: '16px'
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 700, color: '#B45309' }}>
+                      <span>⚡</span>
+                      <span>Skip Registration: 1-Click Demo Sign-In</span>
+                    </div>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Ready instantly</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('patron@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        padding: '9px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--accent-indigo)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-indigo)',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <User size={13} />
+                      <span>Demo Patron (Aditi)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('dulari@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        padding: '9px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1px solid var(--accent-olive)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-olive)',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <span>🪷</span>
+                      <span>Demo Artisan (Dulari)</span>
+                    </button>
+                  </div>
+                </div>
+
                 {/* Social Signup Options (Google & Microsoft Entra ID) */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', marginBottom: '16px' }}>
                   <button

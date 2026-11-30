@@ -15,7 +15,7 @@ export const ExploreAarohSection = ({
 }) => {
   const t = (k) => getTranslation(lang, k);
   const sectionRef = useRef(null);
-  const [isInView, setIsInView] = useState(false);
+  const [isInView, setIsInView] = useState(true);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -24,7 +24,7 @@ export const ExploreAarohSection = ({
           setIsInView(true);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
 
     if (sectionRef.current) {
@@ -262,6 +262,21 @@ export const ExploreAarohSection = ({
                   alt={product.title} 
                   className="product-image"
                   loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    const craft = (product.craftName || product.craft || '').toLowerCase();
+                    if (craft.includes('pottery') || craft.includes('blue')) {
+                      e.currentTarget.src = '/assets/images/jaipur-blue-pottery-urn.jpg';
+                    } else if (craft.includes('dokra') || craft.includes('metal') || craft.includes('bell')) {
+                      e.currentTarget.src = '/assets/images/dokra-ceremonial-elephant.jpg';
+                    } else if (craft.includes('rogan') || craft.includes('silk') || craft.includes('textile')) {
+                      e.currentTarget.src = '/assets/images/kutch-rogan-art.jpg';
+                    } else if (craft.includes('madhubani') || craft.includes('mithila')) {
+                      e.currentTarget.src = '/assets/images/madhubani-tree-of-life.jpg';
+                    } else {
+                      e.currentTarget.src = '/assets/images/hero-artisan.jpg';
+                    }
+                  }}
                 />
 
                 <div className="product-card-hover-overlay" aria-hidden="true" />

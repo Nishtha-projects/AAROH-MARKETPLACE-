@@ -416,7 +416,7 @@ export const syncOAuthUser = ({ provider, providerId, email, name, avatar = null
       google_id, microsoft_id, oauth_provider,
       created_at, updated_at, last_login_at, last_login
     )
-    VALUES (?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, 1, 0, 1, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 1, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     userId,
     uniqueUserId,
@@ -424,6 +424,8 @@ export const syncOAuthUser = ({ provider, providerId, email, name, avatar = null
     cleanName,
     cleanEmail,
     cleanEmail,
+    '', // safe default for phone_number so NOT NULL constraint never fails
+    '', // safe default for phone so NOT NULL constraint never fails
     passwordHash,
     safeRole,
     avatar || (safeRole === 'artisan' ? '/assets/images/hero-artisan.jpg' : null),
