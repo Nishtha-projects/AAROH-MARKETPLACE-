@@ -853,19 +853,22 @@ export const LoginPage = ({
     }
   };
 
-  // Quick Demo Profiles
-  const handleQuickDemoLogin = async (demoIdentifier) => {
+  // Quick Demo Profiles (1-Click Evaluation for Customer & Artisan)
+  const handleQuickDemoLogin = async (demoRoleOrEmail) => {
     try {
       setIsLoading(true);
       setErrorMessage(null);
       setSuccessMessage(null);
-      const res = await login({ identifier: demoIdentifier, password: 'Password@123' });
-      setSuccessMessage(`Welcome, ${res.user.name || res.user.full_name}! Entering Aaroh...`);
+      const isArtisan = demoRoleOrEmail === 'artisan' || demoRoleOrEmail === 'dulari@aaroh.in';
+      setUserRole(isArtisan ? 'artisan' : 'customer');
+      const identifier = isArtisan ? 'dulari@aaroh.in' : 'patron@aaroh.in';
+      const res = await login({ identifier, password: 'Password@123' });
+      setSuccessMessage(`Welcome back, ${res.user.name || res.user.full_name}! Entering Aaroh as ${isArtisan ? 'Master Artisan' : 'Craft Patron'}...`);
       setTimeout(() => {
         onLoginSuccess(res.user);
       }, 500);
     } catch (err) {
-      setErrorMessage(`Demo login failed: ${err.message}`);
+      setErrorMessage(`Demo sign-in failed: ${err.message}`);
     } finally {
       setIsLoading(false);
     }
@@ -1067,6 +1070,28 @@ export const LoginPage = ({
               }}
             >
               {t('auth_btn_create_account', 'Sign Up')}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchTab('demo')}
+              style={{
+                flex: 1,
+                padding: '13px 10px',
+                border: 'none',
+                borderBottom: authTab === 'demo' ? '2px solid #D97706' : '2px solid transparent',
+                backgroundColor: 'transparent',
+                color: authTab === 'demo' ? '#D97706' : 'var(--text-muted)',
+                fontWeight: authTab === 'demo' ? 700 : 500,
+                fontSize: '0.88rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px'
+              }}
+            >
+              <span>⚡</span>
+              <span>Demo Sign In</span>
             </button>
             {(pendingUserId || authTab === 'verify') && (
               <button
@@ -1513,6 +1538,79 @@ export const LoginPage = ({
                     </button>
                   </form>
                 )}
+
+                {/* Quick 1-Click Demo Profiles for Rapid Testing */}
+                <div style={{
+                  marginTop: '22px',
+                  padding: '14px 16px',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface-subtle)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                      ⚡ Instant Demo Sign In
+                    </span>
+                    <span style={{ fontSize: '0.74rem', color: '#16A34A', fontWeight: 600 }}>
+                      Pre-Verified Demo Accounts
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('patron@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        padding: '10px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1.5px solid var(--accent-indigo)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-indigo)',
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        cursor: isLoading ? 'wait' : 'pointer',
+                        transition: 'all 0.2s ease',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                      }}
+                    >
+                      <User size={15} />
+                      <span>Demo Customer</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('dulari@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                        padding: '10px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: '1.5px solid var(--accent-terracotta)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-terracotta)',
+                        fontWeight: 600,
+                        fontSize: '0.84rem',
+                        cursor: isLoading ? 'wait' : 'pointer',
+                        transition: 'all 0.2s ease',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                      }}
+                    >
+                      <Award size={15} />
+                      <span>Demo Artisan</span>
+                    </button>
+                  </div>
+                </div>
 
                 <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
                   {t('auth_dont_have_account', "Don't have an account yet?")}{' '}
@@ -2485,68 +2583,129 @@ export const LoginPage = ({
             {/* ========================================================= */}
             {authTab === 'demo' && (
               <div>
-                <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', margin: '0 0 16px' }}>
-                  Quickly test the marketplace using genuine pre-seeded verified accounts:
+                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: '0 0 16px', lineHeight: 1.5 }}>
+                  Instantly evaluate Aaroh marketplace using genuine pre-seeded verified demo accounts:
                 </p>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {/* Demo Customer Profile */}
                   <div style={{
-                    padding: '16px',
+                    padding: '16px 18px',
                     borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-subtle)',
+                    border: '1.5px solid var(--accent-indigo)',
                     backgroundColor: 'var(--bg-surface-subtle)',
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    gap: '12px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
                   }}>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>Dulari Devi</div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--accent-terracotta)', fontWeight: 600 }}>
-                        Master Artisan • User ID: ARH-000101
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.98rem' }}>Aditi Narang</span>
+                        <span style={{
+                          fontSize: '0.72rem',
+                          padding: '2px 8px',
+                          borderRadius: 'var(--radius-full)',
+                          backgroundColor: 'rgba(26, 52, 89, 0.1)',
+                          color: 'var(--accent-indigo)',
+                          fontWeight: 700
+                        }}>
+                          CUSTOMER
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--accent-indigo)', fontWeight: 600, marginTop: '3px' }}>
+                        Conscious Craft Patron • ID: ARH-000202
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        dulari@aaroh.in • Verified Email & Phone
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickDemoLogin('dulari@aaroh.in')}
-                      disabled={isLoading}
-                      className="btn-secondary"
-                      style={{ padding: '8px 14px', fontSize: '0.82rem' }}
-                    >
-                      Login Artisan
-                    </button>
-                  </div>
-
-                  <div style={{
-                    padding: '16px',
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-subtle)',
-                    backgroundColor: 'var(--bg-surface-subtle)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center'
-                  }}>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>Aditi Narang</div>
-                      <div style={{ fontSize: '0.82rem', color: 'var(--accent-indigo)', fontWeight: 600 }}>
-                        Craft Patron / Collector • User ID: ARH-000202
-                      </div>
-                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        patron@aaroh.in • Verified Email & Phone
+                        patron@aaroh.in • Verified Email & SMS
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleQuickDemoLogin('patron@aaroh.in')}
                       disabled={isLoading}
-                      className="btn-secondary"
-                      style={{ padding: '8px 14px', fontSize: '0.82rem' }}
+                      className="btn-primary"
+                      style={{ padding: '9px 16px', fontSize: '0.84rem', whiteSpace: 'nowrap' }}
                     >
-                      Login Patron
+                      <User size={14} style={{ marginRight: '6px' }} />
+                      <span>Sign In as Customer</span>
                     </button>
                   </div>
+
+                  {/* Demo Artisan Profile */}
+                  <div style={{
+                    padding: '16px 18px',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1.5px solid var(--accent-terracotta)',
+                    backgroundColor: 'var(--bg-surface-subtle)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '12px',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.04)'
+                  }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontWeight: 700, fontSize: '0.98rem' }}>Dulari Devi</span>
+                        <span style={{
+                          fontSize: '0.72rem',
+                          padding: '2px 8px',
+                          borderRadius: 'var(--radius-full)',
+                          backgroundColor: 'rgba(196, 85, 59, 0.1)',
+                          color: 'var(--accent-terracotta)',
+                          fontWeight: 700
+                        }}>
+                          MASTER ARTISAN
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: 'var(--accent-terracotta)', fontWeight: 600, marginTop: '3px' }}>
+                        Mithila Guild Custodian • ID: ARH-000101
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                        dulari@aaroh.in • Verified Artisan Guild
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickDemoLogin('dulari@aaroh.in')}
+                      disabled={isLoading}
+                      style={{
+                        padding: '9px 16px',
+                        fontSize: '0.84rem',
+                        whiteSpace: 'nowrap',
+                        backgroundColor: 'var(--accent-terracotta)',
+                        color: '#FFF',
+                        border: 'none',
+                        borderRadius: 'var(--radius-sm)',
+                        cursor: isLoading ? 'wait' : 'pointer',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center'
+                      }}
+                    >
+                      <Award size={14} style={{ marginRight: '6px' }} />
+                      <span>Sign In as Artisan</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                  Prefer using your own credentials or OTP?{' '}
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchTab('signin')}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--accent-indigo)',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: 0
+                    }}
+                  >
+                    Return to Standard Sign In
+                  </button>
                 </div>
               </div>
             )}
