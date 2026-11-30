@@ -289,6 +289,7 @@ try {
   if ((emailCol && emailCol.notnull === 1) || (phoneCol && phoneCol.notnull === 1)) {
     db.exec('PRAGMA foreign_keys = OFF;');
     db.exec(`
+      DROP TABLE IF EXISTS users_migrated;
       CREATE TABLE users_migrated (
         id TEXT PRIMARY KEY,
         user_id TEXT UNIQUE NOT NULL,
@@ -304,6 +305,9 @@ try {
         email_verified INTEGER DEFAULT 0,
         phone_verified INTEGER DEFAULT 0,
         login_count INTEGER DEFAULT 0,
+        google_id TEXT,
+        microsoft_id TEXT,
+        oauth_provider TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         last_login TEXT,
@@ -314,6 +318,7 @@ try {
       INSERT INTO users_migrated (
         id, user_id, full_name, name, email, email_normalized, phone_number, phone,
         password_hash, role, avatar, email_verified, phone_verified, login_count,
+        google_id, microsoft_id, oauth_provider,
         created_at, updated_at, last_login, last_login_at, password_updated_at
       )
       SELECT 
@@ -321,7 +326,9 @@ try {
         COALESCE(email_normalized, LOWER(email)), 
         phone_number, phone, password_hash, role, avatar, 
         COALESCE(email_verified, 0), COALESCE(phone_verified, 0), 
-        COALESCE(login_count, 0), created_at, updated_at, 
+        COALESCE(login_count, 0),
+        google_id, microsoft_id, oauth_provider,
+        created_at, updated_at, 
         last_login, last_login_at, password_updated_at 
       FROM users;
 
