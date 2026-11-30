@@ -122,6 +122,14 @@ export const ArtisanDashboard = ({
   const recognizerRef = useRef(null);
   const audioRecorderRef = useRef(null);
   const audioElementRef = useRef(null);
+  const saathiScrollRef = useRef(null);
+
+  // Auto-scroll AI Advisor chat to bottom on new message
+  useEffect(() => {
+    if (activeView === 'saathi' && saathiScrollRef.current) {
+      saathiScrollRef.current.scrollTop = saathiScrollRef.current.scrollHeight;
+    }
+  }, [saathiMessages, isSaathiThinking, activeView]);
 
   // Clean up audio/speech recognition on unmount
   useEffect(() => {
@@ -277,7 +285,7 @@ export const ArtisanDashboard = ({
     }
   };
 
-  // AI Craft Field Extraction Heuristic
+  // AI Craft Field Extraction & Contextual Advisory
   const handleAskSaathi = async (customPrompt) => {
     const question = customPrompt || saathiInput;
     if (!question || !question.trim()) return;
@@ -287,11 +295,22 @@ export const ArtisanDashboard = ({
     setIsSaathiThinking(true);
 
     try {
-      const res = await callArtisanAdvisorAPI(question, draftFields.category?.value || 'Traditional Indian Craft');
+      const advisorPayload = {
+        question,
+        craft: draftFields.category?.value || 'Madhubani (Mithila) Painting',
+        artisanName: artisan?.name || 'Master Artisan',
+        title: draftFields.title?.value || 'Sacred Kalpavriksha (Tree of Life)',
+        materials: draftFields.materials?.value || '',
+        dimensions: draftFields.dimensions?.value || '',
+        costInputs,
+        finalArtisanPrice
+      };
+      const res = await callArtisanAdvisorAPI(advisorPayload);
       setSaathiMessages(prev => [
         ...prev, 
         { 
           sender: 'saathi', 
+          category: res.category,
           text: res.reply || 'Guidance formulated based on National Crafts Council benchmarks.',
           tip: res.artisanTip
         }
@@ -301,7 +320,9 @@ export const ArtisanDashboard = ({
         ...prev, 
         { 
           sender: 'saathi', 
-          text: 'To ensure a fair price, always account for your raw materials plus at least ₹180-250 per hour of hand labor, plus 15% for packaging. Aaroh ensures 100% of your listed price reaches you directly.' 
+          category: 'Studio Pricing & Guidance',
+          text: `Based on your studio settings (₹${costInputs.rawMaterialCost || 1200} materials + ${costInputs.laborHours || 36}h labor @ ₹${costInputs.hourlyFairWage || 150}/hr + ₹${costInputs.packagingAndCourier || 450} packaging), your recommended fair price is ₹${finalArtisanPrice || 8400}. Aaroh guarantees 100% direct payout without middleman cuts.`,
+          tip: 'Ask specific questions on GI certification, packaging, natural dyes, or export for tailored guidance.'
         }
       ]);
     } finally {
@@ -1627,10 +1648,13 @@ export const ArtisanDashboard = ({
               {/* Quick Questions Carousel */}
               <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '12px', marginBottom: '16px' }}>
                 {[
-                  "How should I price my handcrafted piece fairly?",
-                  "How do I apply for a Geographical Indication (GI) user tag?",
-                  "What is the best way to package fragile pottery for courier?",
-                  "How do I take high-quality listing photos with my phone?"
+                  "What is my final recommended price?",
+                  "Can I offer a discount for bulk orders?",
+                  "How do I apply for a Geographical Indication (GI) tag?",
+                  "What packaging should I use to prevent breakage in courier?",
+                  "Natural pigment recipes for Madhubani colors",
+                  "How do I take high-quality listing photos with my phone?",
+                  "How does Aaroh pay me and handle buyer escrow?"
                 ].map((prompt, pIdx) => (
                   <button
                     key={pIdx}
@@ -1644,7 +1668,8 @@ export const ArtisanDashboard = ({
                       fontSize: '0.8rem',
                       fontWeight: 600,
                       color: '#1A3459',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease'
                     }}
                   >
                     💬 {prompt}
@@ -1662,7 +1687,10 @@ export const ArtisanDashboard = ({
                 display: 'flex',
                 flexDirection: 'column'
               }}>
-                <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '14px', paddingRight: '8px' }}>
+                <div 
+                  ref={saathiScrollRef}
+                  style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '14px', paddingRight: '8px' }}
+                >
                   {saathiMessages.map((msg, mIdx) => (
                     <div 
                       key={mIdx}
@@ -1678,10 +1706,22 @@ export const ArtisanDashboard = ({
                         boxShadow: '0 2px 6px rgba(0, 0, 0, 0.05)'
                       }}
                     >
+                      {msg.category && msg.sender !== 'user' && (
+                        <div style={{
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.06em',
+                          color: '#C4553B',
+                          marginBottom: '6px'
+                        }}>
+                          {msg.category}
+                        </div>
+                      )}
                       <div style={{ whiteSpace: 'pre-line' }}>{msg.text}</div>
                       {msg.tip && (
                         <div style={{ marginTop: '8px', paddingTop: '6px', borderTop: '1px solid rgba(0, 0, 0, 0.1)', fontSize: '0.78rem', fontStyle: 'italic', color: '#68793D' }}>
-                          💡 Tip: {msg.tip}
+                          💡 {msg.tip}
                         </div>
                       )}
                     </div>

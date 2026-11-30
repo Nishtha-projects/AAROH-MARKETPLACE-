@@ -324,19 +324,67 @@ export async function callVoiceDraftAPI(transcript, language = 'hi', craftHint =
   }
 }
 
-export async function callArtisanAdvisorAPI(question, craft = 'Indian Craft') {
+export async function callArtisanAdvisorAPI(input, craftHint = 'Traditional Indian Craft') {
   try {
+    const payload = typeof input === 'string'
+      ? { question: input, craft: craftHint }
+      : { ...input, question: input.question || '', craft: input.craft || craftHint };
+
     const res = await apiCall('/api/ai/artisan-advisor', {
       method: 'POST',
-      body: JSON.stringify({ question, craft })
+      body: JSON.stringify(payload)
     });
     if (res.success) return res;
     throw new Error('Advisor unavailable');
   } catch {
+    // Intelligent client-side fallback
+    const questionText = typeof input === 'string' ? input : (input.question || '');
+    const q = questionText.toLowerCase();
+    const craft = typeof input === 'object' && input.craft ? input.craft : craftHint;
+    const costInputs = typeof input === 'object' && input.costInputs ? input.costInputs : {};
+    const finalPrice = typeof input === 'object' && input.finalArtisanPrice ? input.finalArtisanPrice : 8400;
+
+    if (q.includes('final price') || q.includes('price') || q.includes('cost') || q.includes('दाम')) {
+      const rawMat = costInputs.rawMaterialCost || 1200;
+      const hours = costInputs.laborHours || 36;
+      const wage = costInputs.hourlyFairWage || 150;
+      const laborCost = hours * wage;
+      const pack = costInputs.packagingAndCourier || 450;
+      const baseCost = rawMat + laborCost + pack;
+      const premium = finalPrice - baseCost > 0 ? finalPrice - baseCost : Math.round(baseCost * 0.19);
+      const calculatedFinal = baseCost + premium;
+
+      return {
+        success: true,
+        category: 'Final Price Calculation',
+        reply: `Based on your studio cost configuration for "${craft}":\n\n• Raw Materials (Handmade paper & mineral colors): ₹${rawMat.toLocaleString('en-IN')}\n• Handcraft Labor (${hours} hours × ₹${wage}/hr): ₹${laborCost.toLocaleString('en-IN')}\n• Safe Packaging & Dispatch: ₹${pack.toLocaleString('en-IN')}\n─────────────────────────────────────\n• Base Production Cost: ₹${baseCost.toLocaleString('en-IN')}\n• GI Heritage Provenance Premium: +₹${premium.toLocaleString('en-IN')}\n\n✨ Recommended Final Artisan Price: ₹${calculatedFinal.toLocaleString('en-IN')}\n\nYou receive 100% of this amount directly into your verified bank account with zero middleman deductions.`,
+        artisanTip: "Tip: Detailed breakdown of labor hours significantly increases buyer confidence in premium prices."
+      };
+    }
+
+    if (q.includes('gi') || q.includes('tag') || q.includes('certificate')) {
+      return {
+        success: true,
+        category: 'GI Tag Certification',
+        reply: `To register as an Authorized GI User for ${craft}:\n\n1. Obtain your official Pehchan Artisan Card from DC (Handicrafts).\n2. Submit Form GI-1 to the GI Registry through your local master craft society.\n3. Include 3 workshop photos and lineage verification.\n\nAaroh displays the verified GI Seal on all your listings once registered.`,
+        artisanTip: "Tip: Keep photos of your bamboo nibs, mineral stones, and workshop ready for verification."
+      };
+    }
+
+    if (q.includes('pack') || q.includes('courier') || q.includes('shipping') || q.includes('breakage')) {
+      return {
+        success: true,
+        category: 'Safe Packaging Protocol',
+        reply: `Safe packaging guide for ${craft}:\n\n• Cover the painted surface with acid-free butter paper to prevent pigment scuffing.\n• Roll gently around a rigid cylindrical shipping tube (minimum 3.5" diameter); never fold.\n• Seal endcaps with waterproof tape and include a silica gel moisture absorber.\n\nAaroh courier pickup includes transit damage coverage.`,
+        artisanTip: "Tip: Avoid tight plastic tape touching natural pigment surfaces directly."
+      };
+    }
+
     return {
       success: true,
       category: 'Artisan Guidance',
-      reply: `For fair pricing of your ${craft}, multiply your working hours by a fair hourly wage (at least ₹200/hr) and add material costs. With your GI tag verification, you can ethically add a 15% heritage premium.`
+      reply: `Namaste! As your Aaroh Saathi, I can help you with exact price calculations, GI tag verification, natural dye recipes, safe packaging, or export documentation. What specific question can I answer for you?`,
+      artisanTip: "Tip: You can ask 'what is my final price?' or 'how to ship without damage?' for exact tailored guidance."
     };
   }
 }
