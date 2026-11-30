@@ -24,13 +24,21 @@ function parseJsonSafe(str, fallback) {
 
 router.get('/products', (req, res) => {
   try {
-    const { craftId, artisanId, search, status } = req.query;
+    const { craftId, artisanId, search, status, category, state } = req.query;
     let query = 'SELECT * FROM products WHERE 1=1';
     const params = [];
 
     if (craftId && craftId !== 'all') {
       query += ' AND craft_id = ?';
       params.push(craftId);
+    }
+    if (category && category !== 'All') {
+      query += ' AND category = ?';
+      params.push(category);
+    }
+    if (state && state !== 'All') {
+      query += ' AND state = ?';
+      params.push(state);
     }
     if (artisanId) {
       query += ' AND artisan_id = ?';
@@ -41,9 +49,9 @@ router.get('/products', (req, res) => {
       params.push(status);
     }
     if (search) {
-      query += ' AND (LOWER(title) LIKE ? OR LOWER(description) LIKE ? OR LOWER(craft_name) LIKE ?)';
+      query += ' AND (LOWER(title) LIKE ? OR LOWER(description) LIKE ? OR LOWER(craft_name) LIKE ? OR LOWER(artisan_name) LIKE ? OR LOWER(artisan_location) LIKE ? OR LOWER(category) LIKE ? OR LOWER(state) LIKE ?)';
       const term = `%${search.toLowerCase()}%`;
-      params.push(term, term, term);
+      params.push(term, term, term, term, term, term, term);
     }
 
     query += ' ORDER BY created_at DESC';
@@ -54,6 +62,8 @@ router.get('/products', (req, res) => {
       title: r.title,
       craftId: r.craft_id,
       craftName: r.craft_name,
+      category: r.category || '',
+      state: r.state || '',
       artisanId: r.artisan_id,
       artisanName: r.artisan_name,
       artisanLocation: r.artisan_location,
@@ -72,6 +82,11 @@ router.get('/products', (req, res) => {
       giCertified: Boolean(r.gi_certified),
       giTag: r.gi_tag,
       tags: parseJsonSafe(r.tags, []),
+      artisanStory: r.artisan_story || r.description || '',
+      culturalContext: r.cultural_context || '',
+      curatorNote: r.curator_note || '',
+      care: r.care || '',
+      featured: Boolean(r.featured),
       createdAt: r.created_at,
       updatedAt: r.updated_at
     }));
@@ -93,6 +108,8 @@ router.get('/products/:id', (req, res) => {
       title: r.title,
       craftId: r.craft_id,
       craftName: r.craft_name,
+      category: r.category || '',
+      state: r.state || '',
       artisanId: r.artisan_id,
       artisanName: r.artisan_name,
       artisanLocation: r.artisan_location,
@@ -111,6 +128,11 @@ router.get('/products/:id', (req, res) => {
       giCertified: Boolean(r.gi_certified),
       giTag: r.gi_tag,
       tags: parseJsonSafe(r.tags, []),
+      artisanStory: r.artisan_story || r.description || '',
+      culturalContext: r.cultural_context || '',
+      curatorNote: r.curator_note || '',
+      care: r.care || '',
+      featured: Boolean(r.featured),
       createdAt: r.created_at,
       updatedAt: r.updated_at
     };
@@ -123,10 +145,10 @@ router.get('/products/:id', (req, res) => {
 router.post('/products', (req, res) => {
   try {
     const {
-      title, craftId, craftName, artisanId, artisanName, artisanLocation,
+      title, craftId, craftName, category, state, artisanId, artisanName, artisanLocation,
       price, stockCount = 1, readyMade = true, leadTimeDays = 3,
       image, gallery, materials, dimensions, weight, description,
-      giCertified = true, giTag, tags
+      giCertified = true, giTag, tags, artisanStory, culturalContext, curatorNote, care, featured = false
     } = req.body;
 
     if (!title || !price) {
@@ -138,11 +160,12 @@ router.post('/products', (req, res) => {
 
     const stmt = db.prepare(`
       INSERT INTO products (
-        id, title, craft_id, craft_name, artisan_id, artisan_name, artisan_location,
+        id, title, craft_id, craft_name, category, state, artisan_id, artisan_name, artisan_location,
         price, availability, status, stock_count, ready_made, lead_time_days,
         image, gallery, materials, dimensions, weight, description,
-        gi_certified, gi_tag, tags, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        gi_certified, gi_tag, tags, artisan_story, cultural_context, curator_note, care, featured,
+        created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     stmt.run(
@@ -150,6 +173,8 @@ router.post('/products', (req, res) => {
       title.trim(),
       craftId || 'other',
       craftName || 'Indian Craft',
+      category || 'Painting',
+      state || 'India',
       artisanId || 'artisan',
       artisanName || 'Master Artisan',
       artisanLocation || 'India',
@@ -168,6 +193,11 @@ router.post('/products', (req, res) => {
       giCertified ? 1 : 0,
       giTag || '',
       JSON.stringify(tags || []),
+      artisanStory || description || '',
+      culturalContext || '',
+      curatorNote || '',
+      care || '',
+      featured ? 1 : 0,
       now,
       now
     );

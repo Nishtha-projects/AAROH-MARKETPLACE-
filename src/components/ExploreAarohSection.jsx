@@ -59,33 +59,41 @@ export const ExploreAarohSection = ({
     return products.filter((product) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const matchesTitle = product.title.toLowerCase().includes(q);
-        const matchesCraft = product.craftName.toLowerCase().includes(q);
-        const matchesArtisan = product.artisanName.toLowerCase().includes(q);
-        const matchesRegion = product.artisanLocation.toLowerCase().includes(q);
-        if (!matchesTitle && !matchesCraft && !matchesArtisan && !matchesRegion) return false;
+        const matchesTitle = product.title?.toLowerCase().includes(q);
+        const matchesCraft = product.craftName?.toLowerCase().includes(q);
+        const matchesArtisan = product.artisanName?.toLowerCase().includes(q);
+        const matchesRegion = product.artisanLocation?.toLowerCase().includes(q) || product.state?.toLowerCase().includes(q);
+        const matchesCat = product.category?.toLowerCase().includes(q);
+        if (!matchesTitle && !matchesCraft && !matchesArtisan && !matchesRegion && !matchesCat) return false;
       }
 
       if (selectedCategory !== 'All') {
-        if (product.category === selectedCategory) {
+        const prodCat = (product.category || '').toLowerCase();
+        const prodCraft = (product.craftName || '').toLowerCase();
+        const target = selectedCategory.toLowerCase();
+
+        if (prodCat === target) {
           // direct match
-        } else if (selectedCategory === 'Painting' && product.craftName?.toLowerCase().includes('painting')) {
+        } else if (selectedCategory === 'Painting' && (prodCat.includes('painting') || prodCraft.includes('painting'))) {
           // matched
-        } else if (selectedCategory === 'Pottery' && product.craftName?.toLowerCase().includes('pottery')) {
+        } else if (selectedCategory === 'Pottery' && (prodCat.includes('pottery') || prodCraft.includes('pottery') || prodCraft.includes('clay') || prodCraft.includes('terracotta'))) {
           // matched
-        } else if (selectedCategory === 'Metalcraft' && product.craftName?.toLowerCase().includes('metal')) {
+        } else if (selectedCategory === 'Metalcraft' && (prodCat.includes('metal') || prodCraft.includes('metal') || prodCraft.includes('dokra') || prodCraft.includes('brass') || prodCraft.includes('bell'))) {
           // matched
-        } else if (selectedCategory === 'Handloom & Textiles' && (product.craftName?.toLowerCase().includes('rogan') || product.craftName?.toLowerCase().includes('textile') || product.craftName?.toLowerCase().includes('saree') || product.craftName?.toLowerCase().includes('shawl'))) {
+        } else if (selectedCategory === 'Handloom & Textiles' && (prodCat.includes('textile') || prodCat.includes('handloom') || prodCraft.includes('rogan') || prodCraft.includes('textile') || prodCraft.includes('saree') || prodCraft.includes('shawl') || prodCraft.includes('silk') || prodCraft.includes('weaving'))) {
           // matched
-        } else if (selectedCategory === 'Embroidery' && product.craftName?.toLowerCase().includes('embroidery')) {
+        } else if (selectedCategory === 'Embroidery' && (prodCat.includes('embroidery') || prodCraft.includes('embroidery') || prodCraft.includes('needle') || prodCraft.includes('stitch') || prodCraft.includes('rumal'))) {
           // matched
-        } else if (product.category !== selectedCategory) {
+        } else {
           return false;
         }
       }
 
       if (selectedRegion !== 'All') {
-        if (!product.artisanLocation.toLowerCase().includes(selectedRegion.toLowerCase())) return false;
+        const loc = (product.artisanLocation || '').toLowerCase();
+        const st = (product.state || '').toLowerCase();
+        const reg = selectedRegion.toLowerCase();
+        if (!loc.includes(reg) && !st.includes(reg)) return false;
       }
 
       return true;
@@ -210,6 +218,26 @@ export const ExploreAarohSection = ({
           )}
         </div>
 
+        {/* Step 3.5: Results Count & Region Summary */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '12px',
+          marginBottom: '24px',
+          padding: '0 4px'
+        }}>
+          <div style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
+            Showing <strong style={{ color: 'var(--accent-indigo)' }}>{Math.min(visibleCount, filteredProducts.length)}</strong> of <strong style={{ color: 'var(--accent-indigo)' }}>{filteredProducts.length.toLocaleString('en-IN')}</strong> authentic heritage treasures {selectedRegion !== 'All' ? `from ${selectedRegion}` : 'across 32 Indian States & Union Territories'}
+          </div>
+          {filteredProducts.length > 0 && (
+            <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+              {selectedCategory !== 'All' ? `Tradition: ${selectedCategory}` : 'All 5 Living Craft Categories'}
+            </div>
+          )}
+        </div>
+
         {/* Step 4: Selected Products Grid on Calm Backgrounds */}
         <div style={{
           display: 'grid',
@@ -306,18 +334,28 @@ export const ExploreAarohSection = ({
         </div>
 
         {visibleCount < filteredProducts.length && (
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '64px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '64px' }}>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-primary"
               onClick={() => setVisibleCount((prev) => prev + 12)}
               style={{ padding: '12px 28px', fontSize: '0.95rem', fontWeight: 600 }}
             >
               <span>Load More Crafts</span>
-              <span style={{ opacity: 0.75, marginLeft: '8px', fontSize: '0.85rem' }}>
+              <span style={{ opacity: 0.85, marginLeft: '8px', fontSize: '0.85rem' }}>
                 ({Math.min(visibleCount, filteredProducts.length)} of {filteredProducts.length})
               </span>
             </button>
+            {filteredProducts.length - visibleCount > 12 && (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setVisibleCount((prev) => prev + 48)}
+                style={{ padding: '12px 24px', fontSize: '0.9rem', fontWeight: 600 }}
+              >
+                <span>Load 48 More</span>
+              </button>
+            )}
           </div>
         )}
 

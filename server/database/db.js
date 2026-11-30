@@ -121,6 +121,8 @@ db.exec(`
     title TEXT NOT NULL,
     craft_id TEXT NOT NULL,
     craft_name TEXT NOT NULL,
+    category TEXT,
+    state TEXT,
     artisan_id TEXT NOT NULL,
     artisan_name TEXT NOT NULL,
     artisan_location TEXT,
@@ -139,6 +141,11 @@ db.exec(`
     gi_certified INTEGER DEFAULT 1,
     gi_tag TEXT,
     tags TEXT,
+    artisan_story TEXT,
+    cultural_context TEXT,
+    curator_note TEXT,
+    care TEXT,
+    featured INTEGER DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
@@ -279,6 +286,33 @@ try {
   }
 } catch (e) {
   console.warn('[DB Migration notice: orders]', e.message);
+}
+
+try {
+  const prodCols = db.prepare('PRAGMA table_info(products)').all().map(c => c.name);
+  if (!prodCols.includes('category')) {
+    db.exec("ALTER TABLE products ADD COLUMN category TEXT;");
+  }
+  if (!prodCols.includes('state')) {
+    db.exec("ALTER TABLE products ADD COLUMN state TEXT;");
+  }
+  if (!prodCols.includes('artisan_story')) {
+    db.exec("ALTER TABLE products ADD COLUMN artisan_story TEXT;");
+  }
+  if (!prodCols.includes('cultural_context')) {
+    db.exec("ALTER TABLE products ADD COLUMN cultural_context TEXT;");
+  }
+  if (!prodCols.includes('curator_note')) {
+    db.exec("ALTER TABLE products ADD COLUMN curator_note TEXT;");
+  }
+  if (!prodCols.includes('care')) {
+    db.exec("ALTER TABLE products ADD COLUMN care TEXT;");
+  }
+  if (!prodCols.includes('featured')) {
+    db.exec("ALTER TABLE products ADD COLUMN featured INTEGER DEFAULT 0;");
+  }
+} catch (e) {
+  console.warn('[DB Migration notice: products]', e.message);
 }
 try {
   const userColumns = db.prepare('PRAGMA table_info(users)').all();
