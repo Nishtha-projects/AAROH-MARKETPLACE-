@@ -41,7 +41,8 @@ export const Header = ({
   onOpenAdmin,
   onSignOut,
   activeSection,
-  setActiveSection
+  setActiveSection,
+  onOpenTour
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [paletteMenuOpen, setPaletteMenuOpen] = useState(false);
@@ -79,6 +80,28 @@ export const Header = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            {onOpenTour && (
+              <button 
+                onClick={onOpenTour}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  color: 'var(--accent-ochre)',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  minHeight: '32px'
+                }}
+                title="Start Interactive Tour Guide"
+              >
+                <Compass size={13} color="var(--accent-ochre)" />
+                <span>✦ Tour Guide</span>
+              </button>
+            )}
+
             <button 
               onClick={onOpenRecognition}
               style={{
@@ -218,6 +241,25 @@ export const Header = ({
                   {t('nav_commissions')}
                 </button>
               </li>
+              {onOpenTour && (
+                <li>
+                  <button 
+                    className="nav-link-item"
+                    onClick={onOpenTour}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      color: 'var(--accent-ochre)',
+                      fontWeight: 700
+                    }}
+                    title="Take 1-Minute Interactive Tour"
+                  >
+                    <Sparkles size={14} color="var(--accent-ochre)" />
+                    <span>Tour Guide</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </nav>
 
@@ -515,6 +557,25 @@ export const Header = ({
               </div>
               
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {onOpenTour && (
+                  <button 
+                    className="mobile-nav-portal-btn"
+                    style={{
+                      backgroundColor: 'var(--accent-ochre-soft)',
+                      borderColor: 'var(--accent-ochre)',
+                      color: 'var(--accent-indigo)',
+                      fontWeight: 700
+                    }}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenTour();
+                    }}
+                  >
+                    <Sparkles size={16} color="var(--accent-ochre)" />
+                    <span>Take 1-Minute Interactive Tour</span>
+                  </button>
+                )}
+
                 <button 
                   className="mobile-nav-portal-btn"
                   onClick={() => {

@@ -23,6 +23,7 @@ import { PaintingDatasetModal } from './components/PaintingDatasetModal';
 import { LoginPage } from './components/LoginPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { SecurityModal } from './components/SecurityModal';
+import { InteractiveTourGuide, TourWelcomeInvitation } from './components/InteractiveTourGuide';
 import { Footer } from './components/Footer';
 
 import { MOCK_PRODUCTS, MOCK_ARTISANS, MOCK_ORDERS, MOCK_ENQUIRIES } from './data/mockData';
@@ -115,6 +116,21 @@ export function App() {
   const [isSecurityOpen, setIsSecurityOpen] = useState(false);
   const [isRecognitionOpen, setIsRecognitionOpen] = useState(false);
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
+  const [isTourOpen, setIsTourOpen] = useState(false);
+  const [showTourPrompt, setShowTourPrompt] = useState(false);
+
+  // Auto-prompt tour guide for first-time visitors after gentle delay
+  useEffect(() => {
+    try {
+      const hasSeen = localStorage.getItem('aaroh_tour_seen');
+      if (!hasSeen) {
+        const timer = setTimeout(() => {
+          setShowTourPrompt(true);
+        }, 1400);
+        return () => clearTimeout(timer);
+      }
+    } catch {}
+  }, []);
 
   // Active item contexts
   const [activeDetailProduct, setActiveDetailProduct] = useState(null);
@@ -457,7 +473,7 @@ export function App() {
   return (
     <div className="aaroh-app-wrapper">
       {/* Floating Cultural Journey Tracker for Animated Section Transitions */}
-      <JourneyScrollDock />
+      <JourneyScrollDock onOpenTour={() => setIsTourOpen(true)} />
 
       {/* 1. OPENING COVER: Full-screen textile cover, line-art logo, "Scroll to explore" */}
       <OpeningCoverSection
@@ -471,6 +487,7 @@ export function App() {
         onOpenAuth={handleOpenAuth}
         onOpenArtisanDash={handleOpenArtisanDash}
         onOpenCustomerOrders={handleOpenCustomerOrders}
+        onOpenTour={() => setIsTourOpen(true)}
         onScrollToVision={() => {
           document.getElementById('vision-section')?.scrollIntoView({ behavior: 'smooth' });
         }}
@@ -496,6 +513,7 @@ export function App() {
         onOpenRecognition={() => setIsRecognitionOpen(true)}
         onOpenLanguageModal={() => setIsLanguageModalOpen(true)}
         onOpenSecurity={() => setIsSecurityOpen(true)}
+        onOpenTour={() => setIsTourOpen(true)}
         activeSection={activeSection}
         setActiveSection={setActiveSection}
       />
@@ -743,6 +761,39 @@ export function App() {
           <span>{t('lang_changed_toast')} <strong>{langToast.nativeName} ({langToast.name})</strong></span>
         </div>
       )}
+
+      {/* Interactive Tour Guide Modal */}
+      <InteractiveTourGuide
+        isOpen={isTourOpen}
+        onClose={() => setIsTourOpen(false)}
+        lang={lang}
+        onOpenLanguageModal={() => setIsLanguageModalOpen(true)}
+        onScrollToVision={() => {
+          document.getElementById('vision-section')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onScrollToExplore={() => {
+          document.getElementById('explore-section')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        onOpenAuth={handleOpenAuth}
+        onOpenArtisanDash={handleOpenArtisanDash}
+        reducedMotion={reducedMotion}
+      />
+
+      {/* Floating Welcome Invitation Prompt for first-time visitors */}
+      <TourWelcomeInvitation
+        isOpen={showTourPrompt && !isTourOpen}
+        onStartTour={() => {
+          setShowTourPrompt(false);
+          setIsTourOpen(true);
+        }}
+        onDismiss={() => {
+          setShowTourPrompt(false);
+          try {
+            localStorage.setItem('aaroh_tour_seen', 'true');
+          } catch {}
+        }}
+        reducedMotion={reducedMotion}
+      />
 
       {/* Global Footer */}
       <Footer

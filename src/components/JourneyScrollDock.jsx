@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-export const JourneyScrollDock = () => {
+export const JourneyScrollDock = ({ onOpenTour }) => {
   const [activeSection, setActiveSection] = useState('cover');
 
   useEffect(() => {
@@ -61,6 +61,22 @@ export const JourneyScrollDock = () => {
           </button>
         );
       })}
+
+      {onOpenTour && (
+        <button
+          onClick={onOpenTour}
+          className="journey-node"
+          aria-label="Interactive Tour Guide"
+          title="Interactive Tour Guide • पथप्रदर्शक"
+          style={{
+            borderColor: 'var(--accent-ochre)',
+            backgroundColor: 'var(--bg-surface)'
+          }}
+        >
+          <span>🧭</span>
+          <span className="journey-tooltip">✦ Interactive Tour Guide</span>
+        </button>
+      )}
     </nav>
   );
 };

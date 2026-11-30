@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronDown, Globe, Moon, Sun, User } from 'lucide-react';
+import { ChevronDown, Globe, Moon, Sun, User, Compass, Sparkles } from 'lucide-react';
 import { getTranslation, getLanguageInfo } from '../data/translations';
 import { CulturalParticles } from './CulturalParticles';
 
@@ -25,7 +25,8 @@ export const OpeningCoverSection = ({
   onOpenAuth,
   onOpenArtisanDash,
   onOpenCustomerOrders,
-  onScrollToVision
+  onScrollToVision,
+  onOpenTour
 }) => {
   const t = (k) => getTranslation(lang, k);
   const currentLangInfo = getLanguageInfo(lang);
@@ -120,7 +121,35 @@ export const OpeningCoverSection = ({
         </div>
 
         {/* Action Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          {/* Interactive Tour Guide Button */}
+          {onOpenTour && (
+            <button
+              onClick={onOpenTour}
+              className="btn-sheen"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 18px',
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                backdropFilter: 'blur(8px)',
+                border: '1.5px solid var(--accent-ochre)',
+                borderRadius: 'var(--radius-full)',
+                fontSize: '0.88rem',
+                fontWeight: 700,
+                color: 'var(--accent-indigo)',
+                boxShadow: '0 4px 14px rgba(191, 135, 46, 0.2)',
+                cursor: 'pointer',
+                transition: 'all 0.25s ease'
+              }}
+              title="Launch 1-Minute Interactive Tour Guide"
+            >
+              <Compass size={16} color="var(--accent-ochre)" className="animate-spin-slow" />
+              <span>Tour Guide</span>
+            </button>
+          )}
+
           {/* Language Selector Pill */}
           <button
             onClick={onOpenLanguageModal}
@@ -268,15 +297,42 @@ export const OpeningCoverSection = ({
         </div>
       </div>
 
-      {/* Bottom Cue: Scroll to Explore */}
+      {/* Bottom Cue: Interactive Tour Guide & Scroll to Explore */}
       <div style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '8px',
+        gap: '12px',
         zIndex: 10,
         paddingBottom: '24px'
       }}>
+        {onOpenTour && (
+          <button
+            onClick={onOpenTour}
+            className="btn-sheen"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '10px 24px',
+              backgroundColor: 'rgba(255, 255, 255, 0.94)',
+              backdropFilter: 'blur(10px)',
+              border: '1.5px solid var(--accent-ochre)',
+              borderRadius: 'var(--radius-full)',
+              color: 'var(--accent-indigo)',
+              fontSize: '0.92rem',
+              fontWeight: 700,
+              boxShadow: '0 8px 24px rgba(191, 135, 46, 0.25)',
+              cursor: 'pointer',
+              transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+            }}
+          >
+            <Sparkles size={16} color="var(--accent-ochre)" />
+            <span>Take 1-Minute Interactive Tour</span>
+            <span style={{ fontSize: '0.74rem', backgroundColor: 'var(--accent-ochre-soft)', color: 'var(--accent-ochre)', padding: '2px 8px', borderRadius: 'var(--radius-full)', fontWeight: 800 }}>START</span>
+          </button>
+        )}
+
         <button
           onClick={onScrollToVision}
           style={{
