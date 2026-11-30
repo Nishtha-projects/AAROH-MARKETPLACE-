@@ -194,7 +194,7 @@ export const InteractiveTourGuide = ({
 
   return (
     <div 
-      className="modal-overlay" 
+      className="modal-overlay tour-modal-overlay" 
       onClick={onClose} 
       role="dialog" 
       aria-modal="true" 
@@ -202,17 +202,13 @@ export const InteractiveTourGuide = ({
       style={{
         zIndex: 10050,
         backgroundColor: 'rgba(15, 22, 34, 0.72)',
-        backdropFilter: 'blur(10px)',
-        padding: 'clamp(12px, 3vw, 24px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
+        backdropFilter: 'blur(10px)'
       }}
     >
       <div 
         ref={cardRef}
         tabIndex={-1}
-        className="modal-card" 
+        className="modal-card tour-modal-card" 
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: '740px',
@@ -524,11 +520,6 @@ export const TourWelcomeInvitation = ({
     <div 
       className="tour-welcome-prompt"
       style={{
-        position: 'fixed',
-        bottom: '24px',
-        right: '24px',
-        maxWidth: '360px',
-        width: 'calc(100vw - 48px)',
         zIndex: 9990,
         backgroundColor: 'var(--bg-surface)',
         borderRadius: 'var(--radius-lg)',

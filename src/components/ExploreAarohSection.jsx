@@ -131,7 +131,7 @@ export const ExploreAarohSection = ({
 
         {/* Step 2: Progressive Craft Category Pills */}
         <div 
-          className={`scroll-reveal delay-2 ${isInView ? 'is-revealed' : ''}`}
+          className={`category-pills-wrap scroll-reveal delay-2 ${isInView ? 'is-revealed' : ''}`}
           style={{
             display: 'flex',
             justifyContent: 'center',
@@ -163,7 +163,7 @@ export const ExploreAarohSection = ({
 
         {/* Step 3: Search & Region Filter Bar */}
         <div 
-          className={`scroll-reveal delay-2 ${isInView ? 'is-revealed' : ''}`}
+          className={`explore-filter-bar scroll-reveal delay-2 ${isInView ? 'is-revealed' : ''}`}
           style={{
             backgroundColor: 'var(--bg-surface-subtle)',
             borderRadius: 'var(--radius-md)',
@@ -239,12 +239,15 @@ export const ExploreAarohSection = ({
         </div>
 
         {/* Step 4: Selected Products Grid on Calm Backgrounds */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-          gap: '28px',
-          marginBottom: visibleCount < filteredProducts.length ? '32px' : '64px'
-        }}>
+        <div 
+          className="explore-products-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gap: '28px',
+            marginBottom: visibleCount < filteredProducts.length ? '32px' : '64px'
+          }}
+        >
           {filteredProducts.slice(0, visibleCount).map((product, idx) => (
             <div
               key={product.id}

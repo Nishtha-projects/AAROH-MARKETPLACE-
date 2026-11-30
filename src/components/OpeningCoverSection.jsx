@@ -89,7 +89,7 @@ export const OpeningCoverSection = ({
 
       {/* Top Floating Utility Bar */}
       <div 
-        className="scroll-reveal is-revealed"
+        className="cover-top-bar scroll-reveal is-revealed"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -101,27 +101,55 @@ export const OpeningCoverSection = ({
         }}
       >
         {/* Subtle Brand Tag */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 14px',
-          backgroundColor: 'rgba(255, 255, 255, 0.88)',
-          backdropFilter: 'blur(8px)',
-          borderRadius: 'var(--radius-full)',
-          boxShadow: 'var(--shadow-sm)',
-          border: '1px solid var(--border-subtle)',
-          fontSize: '0.82rem',
-          fontWeight: 600,
-          color: 'var(--accent-indigo)',
-          transition: 'transform 0.25s ease'
-        }}>
+        <div 
+          className="cover-brand-tag"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '6px 14px',
+            backgroundColor: 'rgba(255, 255, 255, 0.88)',
+            backdropFilter: 'blur(8px)',
+            borderRadius: 'var(--radius-full)',
+            boxShadow: 'var(--shadow-sm)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: '0.82rem',
+            fontWeight: 600,
+            color: 'var(--accent-indigo)',
+            transition: 'transform 0.25s ease'
+          }}
+        >
           <span className="animate-float">🪷</span>
           <span>{t('brand_name')} • {t('nav_journal')}</span>
         </div>
 
-        {/* Action Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        {/* Mobile Tour Button (Visible on mobile instead of crowded desktop controls) */}
+        {onOpenTour && (
+          <button
+            onClick={onOpenTour}
+            className="cover-mobile-tour-btn hide-on-desktop"
+            style={{
+              display: 'none',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 14px',
+              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              border: '1.5px solid var(--accent-ochre)',
+              borderRadius: 'var(--radius-full)',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              color: 'var(--accent-indigo)',
+              boxShadow: 'var(--shadow-sm)',
+              cursor: 'pointer'
+            }}
+          >
+            <Compass size={14} color="var(--accent-ochre)" />
+            <span>Tour Guide</span>
+          </button>
+        )}
+
+        {/* Action Controls (Desktop) */}
+        <div className="cover-top-actions" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {/* Interactive Tour Guide Button */}
           {onOpenTour && (
             <button
@@ -145,7 +173,7 @@ export const OpeningCoverSection = ({
               }}
               title="Launch 1-Minute Interactive Tour Guide"
             >
-              <Compass size={16} color="var(--accent-ochre)" className="animate-spin-slow" />
+              <Compass size={16} color="var(--accent-ochre)" />
               <span>Tour Guide</span>
             </button>
           )}
@@ -241,12 +269,12 @@ export const OpeningCoverSection = ({
 
         {/* Continuous Line-Art Emblem Card with 3D Tilt and Continuous Levitation */}
         <div 
-          className="animate-emblem-float"
+          className="cover-emblem-card animate-emblem-float"
           style={{
             backgroundColor: 'rgba(255, 255, 255, 0.94)',
             backdropFilter: 'blur(16px)',
             borderRadius: 'var(--radius-xl)',
-            padding: 'clamp(28px, 5vw, 48px) clamp(24px, 6vw, 64px)',
+            padding: 'clamp(24px, 5vw, 44px) clamp(20px, 6vw, 60px)',
             boxShadow: '0 24px 70px rgba(26, 52, 89, 0.15), 0 4px 18px rgba(191, 135, 46, 0.12)',
             border: '1px solid rgba(213, 197, 178, 0.75)',
             maxWidth: '680px',
@@ -275,7 +303,7 @@ export const OpeningCoverSection = ({
           />
 
           {/* Continuous Line-Art Drawing Image */}
-          <div style={{ maxWidth: '240px', marginBottom: '16px', position: 'relative' }}>
+          <div className="cover-emblem-img-wrap" style={{ maxWidth: '240px', marginBottom: '16px', position: 'relative' }}>
             <img 
               src="/assets/images/aaroh-logo-tagline.png" 
               alt="Aaroh line art symbol"
@@ -283,7 +311,7 @@ export const OpeningCoverSection = ({
             />
           </div>
 
-          <p style={{
+          <p className="cover-quote-text" style={{
             fontSize: '1.08rem',
             lineHeight: 1.65,
             color: 'var(--text-secondary)',
@@ -298,18 +326,18 @@ export const OpeningCoverSection = ({
       </div>
 
       {/* Bottom Cue: Interactive Tour Guide & Scroll to Explore */}
-      <div style={{
+      <div className="cover-bottom-cue" style={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         gap: '12px',
         zIndex: 10,
-        paddingBottom: '24px'
+        paddingBottom: '20px'
       }}>
         {onOpenTour && (
           <button
             onClick={onOpenTour}
-            className="btn-sheen"
+            className="cover-tour-btn btn-sheen"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -335,6 +363,7 @@ export const OpeningCoverSection = ({
 
         <button
           onClick={onScrollToVision}
+          className="cover-scroll-btn"
           style={{
             display: 'inline-flex',
             flexDirection: 'column',
@@ -374,7 +403,7 @@ export const OpeningCoverSection = ({
       </div>
 
       {/* Infinite Cultural Heritage Marquee Ticker */}
-      <div className="craft-marquee-container" aria-hidden="true" style={{ width: '100vw', marginLeft: 'calc(-50vw + 50%)', margin: '20px 0 10px' }}>
+      <div className="craft-marquee-container" aria-hidden="true" style={{ width: '100%', margin: '14px 0 0' }}>
         <div className="craft-marquee-track">
           {[...MARQUEE_CRAFTS, ...MARQUEE_CRAFTS].map((c, i) => (
             <span key={i} className="marquee-pill">

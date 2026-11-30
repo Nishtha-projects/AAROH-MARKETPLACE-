@@ -39,10 +39,10 @@ export const AarohVisionSection = ({ lang, onScrollToExplore }) => {
       }}
     >
       <div className="container">
-        <div style={{
+        <div className="vision-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: 'clamp(40px, 6vw, 80px)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gap: 'clamp(32px, 6vw, 80px)',
           alignItems: 'center'
         }}>
           {/* Left Column: Authentic Artisan Portrait */}
@@ -106,16 +106,16 @@ export const AarohVisionSection = ({ lang, onScrollToExplore }) => {
 
             {/* Floating Quote Stamp with Gentle Float Animation */}
             <div 
-              className={`scroll-reveal-scale delay-3 animate-float ${isInView ? 'is-revealed' : ''}`}
+              className={`vision-floating-quote scroll-reveal-scale delay-3 animate-float ${isInView ? 'is-revealed' : ''}`}
               style={{
                 position: 'absolute',
-                bottom: '-24px',
-                right: '-16px',
+                bottom: '-20px',
+                right: '12px',
                 backgroundColor: 'var(--accent-indigo)',
                 color: '#FFF',
-                padding: '14px 20px',
+                padding: '12px 18px',
                 borderRadius: 'var(--radius-md)',
-                maxWidth: '280px',
+                maxWidth: '260px',
                 fontSize: '0.84rem',
                 lineHeight: 1.45,
                 boxShadow: '0 14px 34px rgba(26, 52, 89, 0.35)',

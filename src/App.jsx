@@ -545,14 +545,14 @@ export function App() {
         {/* Custom Artwork & Commission Banner */}
         <section id="commissions-section" className="section-spacing bg-motif-pattern">
           <div className="container">
-            <div style={{
+            <div className="commissions-card" style={{
               backgroundColor: 'var(--bg-surface)',
               borderRadius: 'var(--radius-xl)',
               padding: 'clamp(28px, 6vw, 64px)',
               boxShadow: 'var(--shadow-lg)',
               border: '1px solid var(--border-strong)',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               gap: '40px',
               alignItems: 'center'
             }}>
