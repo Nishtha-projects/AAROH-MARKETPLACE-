@@ -14,6 +14,7 @@ export const CartDrawer = ({
   if (!isOpen) return null;
 
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const isHindi = lang === 'hi' || lang === 'mai';
 
   const subtotal = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
   const welfareContribution = Math.round(subtotal * 0.02);
@@ -36,7 +37,7 @@ export const CartDrawer = ({
             <ShoppingBag size={20} color="var(--accent-indigo)" />
             <h3 style={{ fontSize: '1.25rem', margin: 0 }}>{t.cart_title}</h3>
             <span className="badge" style={{ backgroundColor: 'var(--bg-surface-subtle)' }}>
-              {cartItems.reduce((sum, i) => sum + i.quantity, 0)} items
+              {cartItems.reduce((sum, i) => sum + i.quantity, 0)} {isHindi ? 'कलाकृतियाँ' : 'items'}
             </span>
           </div>
 
@@ -81,7 +82,7 @@ export const CartDrawer = ({
                 className="btn-primary" 
                 onClick={onClose}
               >
-                Browse Living Crafts
+                {isHindi ? 'सजीव सांस्कृतिक शिल्प देखें' : 'Browse Living Crafts'}
               </button>
             </div>
           ) : (
@@ -225,7 +226,7 @@ export const CartDrawer = ({
               gap: '6px'
             }}>
               <ShieldCheck size={14} color="var(--accent-olive)" />
-              <span>Direct guild payment. 100% funds transferred upon delivery.</span>
+              <span>{isHindi ? 'प्रत्यक्ष गिल्ड भुगतान। डिलीवरी होने पर 100% राशि सीधे शिल्पकार को।' : 'Direct guild payment. 100% funds transferred upon delivery.'}</span>
             </div>
 
             <button

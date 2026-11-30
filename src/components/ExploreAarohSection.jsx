@@ -14,6 +14,7 @@ export const ExploreAarohSection = ({
   onOpenCommission
 }) => {
   const t = (k) => getTranslation(lang, k);
+  const isHindi = lang === 'hi' || lang === 'mai';
   const sectionRef = useRef(null);
   const [isInView, setIsInView] = useState(true);
 
@@ -229,11 +230,17 @@ export const ExploreAarohSection = ({
           padding: '0 4px'
         }}>
           <div style={{ fontSize: '0.92rem', color: 'var(--text-secondary)' }}>
-            Showing <strong style={{ color: 'var(--accent-indigo)' }}>{Math.min(visibleCount, filteredProducts.length)}</strong> of <strong style={{ color: 'var(--accent-indigo)' }}>{filteredProducts.length.toLocaleString('en-IN')}</strong> authentic heritage treasures {selectedRegion !== 'All' ? `from ${selectedRegion}` : 'across 32 Indian States & Union Territories'}
+            {isHindi ? (
+              <span><strong style={{ color: 'var(--accent-indigo)' }}>{Math.min(visibleCount, filteredProducts.length)}</strong> / <strong style={{ color: 'var(--accent-indigo)' }}>{filteredProducts.length.toLocaleString('en-IN')}</strong> सजीव धरोहर कलाकृतियाँ {selectedRegion !== 'All' ? `(${selectedRegion})` : 'प्रदर्शित (32 भारतीय राज्य एवं केंद्र शासित प्रदेश)'}</span>
+            ) : (
+              <span>Showing <strong style={{ color: 'var(--accent-indigo)' }}>{Math.min(visibleCount, filteredProducts.length)}</strong> of <strong style={{ color: 'var(--accent-indigo)' }}>{filteredProducts.length.toLocaleString('en-IN')}</strong> authentic heritage treasures {selectedRegion !== 'All' ? `from ${selectedRegion}` : 'across 32 Indian States & Union Territories'}</span>
+            )}
           </div>
           {filteredProducts.length > 0 && (
             <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              {selectedCategory !== 'All' ? `Tradition: ${selectedCategory}` : 'All 5 Living Craft Categories'}
+              {selectedCategory !== 'All' 
+                ? (isHindi ? `परंपरा: ${selectedCategory}` : `Tradition: ${selectedCategory}`) 
+                : (isHindi ? 'सभी 5 सजीव शिल्प श्रेणियाँ' : 'All 5 Living Craft Categories')}
             </div>
           )}
         </div>
@@ -359,9 +366,9 @@ export const ExploreAarohSection = ({
               onClick={() => setVisibleCount((prev) => prev + 12)}
               style={{ padding: '12px 28px', fontSize: '0.95rem', fontWeight: 600 }}
             >
-              <span>Load More Crafts</span>
+              <span>{isHindi ? 'और शिल्प देखें' : 'Load More Crafts'}</span>
               <span style={{ opacity: 0.85, marginLeft: '8px', fontSize: '0.85rem' }}>
-                ({Math.min(visibleCount, filteredProducts.length)} of {filteredProducts.length})
+                ({Math.min(visibleCount, filteredProducts.length)} {isHindi ? 'में से' : 'of'} {filteredProducts.length})
               </span>
             </button>
             {filteredProducts.length - visibleCount > 12 && (
@@ -371,7 +378,7 @@ export const ExploreAarohSection = ({
                 onClick={() => setVisibleCount((prev) => prev + 48)}
                 style={{ padding: '12px 24px', fontSize: '0.9rem', fontWeight: 600 }}
               >
-                <span>Load 48 More</span>
+                <span>{isHindi ? '48 और शिल्प देखें' : 'Load 48 More'}</span>
               </button>
             )}
           </div>
@@ -465,7 +472,7 @@ export const ExploreAarohSection = ({
                   }}
                   style={{ alignSelf: 'flex-start', color: 'var(--accent-indigo)', fontWeight: 600, padding: 0 }}
                 >
-                  Read Living Story →
+                  {isHindi ? 'सजीव कहानी पढ़ें →' : 'Read Living Story →'}
                 </button>
               </div>
             ))}
@@ -503,13 +510,15 @@ export const ExploreAarohSection = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-olive)', fontWeight: 700, marginBottom: '8px' }}>
                 <Award size={18} />
-                <span>FOR ARTISANS & GUILDS</span>
+                <span>{isHindi ? 'शिल्पकारों एवं गिल्ड के लिए' : 'FOR ARTISANS & GUILDS'}</span>
               </div>
               <h3 style={{ fontSize: '1.45rem', marginBottom: '10px' }}>
-                Sell with Aaroh in Your Own Voice
+                {isHindi ? 'अपनी आवाज़ में आरोह पर कला प्रस्तुत करें' : 'Sell with Aaroh in Your Own Voice'}
               </h3>
               <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '20px' }}>
-                Speak in Hindi, Bengali, Tamil, or your native dialect. Our studio drafts your listing, computes fair wage costs, and deposits direct customer payments without middleman cuts.
+                {isHindi 
+                  ? 'हिन्दी, मैथिली, बांग्ला, तमिल या अपनी क्षेत्रीय भाषा में बोलें। हमारा स्टूडियो आपकी कला का विवरण तैयार करता है और बिना किसी बिचौलिये के सीधे आपके खाते में भुगतान सुनिश्चित करता है।'
+                  : 'Speak in Hindi, Bengali, Tamil, or your native dialect. Our studio drafts your listing, computes fair wage costs, and deposits direct customer payments without middleman cuts.'}
               </p>
             </div>
 
@@ -518,7 +527,7 @@ export const ExploreAarohSection = ({
               onClick={onOpenArtisanDash}
               style={{ alignSelf: 'flex-start', padding: '12px 24px' }}
             >
-              <span>Enter Artisan Studio Portal</span>
+              <span>{isHindi ? 'शिल्पी स्टूडियो पोर्टल में प्रवेश करें' : 'Enter Artisan Studio Portal'}</span>
               <ArrowRight size={16} />
             </button>
           </div>
@@ -548,13 +557,15 @@ export const ExploreAarohSection = ({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-ochre)', fontWeight: 700, marginBottom: '8px' }}>
                 <Sparkles size={18} />
-                <span>CUSTOM COMMISSIONS</span>
+                <span>{isHindi ? 'कस्टम कमीशन एवं धरोहर कला' : 'CUSTOM COMMISSIONS'}</span>
               </div>
               <h3 style={{ fontSize: '1.45rem', marginBottom: '10px' }}>
-                Commission an Heirloom Artwork
+                {isHindi ? 'पारंपरिक उत्कृष्ट कला का निर्माण कराएं' : 'Commission an Heirloom Artwork'}
               </h3>
               <p style={{ fontSize: '0.94rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '20px' }}>
-                Collaborate directly with master artisans. Upload reference motifs under verified copyright protections with transparent 85% artisan payout terms.
+                {isHindi
+                  ? 'मास्टर शिल्पकारों के साथ मिलकर अपनी पसंद की कलाकृति बनवाएं। पूर्ण कॉपीराइट सुरक्षा और 100% पारदर्शी शिल्पकार पारिश्रमिक के साथ।'
+                  : 'Collaborate directly with master artisans. Upload reference motifs under verified copyright protections with transparent 85% artisan payout terms.'}
               </p>
             </div>
 
@@ -563,7 +574,7 @@ export const ExploreAarohSection = ({
               onClick={() => onOpenCommission(null)}
               style={{ alignSelf: 'flex-start', padding: '12px 24px', borderColor: 'var(--accent-ochre)' }}
             >
-              <span>Start Custom Commission</span>
+              <span>{isHindi ? 'कस्टम निर्माण प्रारंभ करें' : 'Start Custom Commission'}</span>
               <ArrowRight size={16} />
             </button>
           </div>

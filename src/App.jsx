@@ -782,6 +782,7 @@ export function App() {
       {/* Floating Welcome Invitation Prompt for first-time visitors */}
       <TourWelcomeInvitation
         isOpen={showTourPrompt && !isTourOpen}
+        lang={lang}
         onStartTour={() => {
           setShowTourPrompt(false);
           setIsTourOpen(true);

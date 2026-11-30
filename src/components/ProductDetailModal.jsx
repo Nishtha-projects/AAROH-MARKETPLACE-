@@ -27,6 +27,7 @@ export const ProductDetailModal = ({
   onOpenCommission
 }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
+  const isHindi = lang === 'hi' || lang === 'mai';
   const [activeTab, setActiveTab] = useState('artisan'); // 'artisan' | 'archive'
   const [selectedImage, setSelectedImage] = useState(product?.image || '');
   const [quantity, setQuantity] = useState(1);
@@ -51,7 +52,7 @@ export const ProductDetailModal = ({
           backgroundColor: 'var(--bg-surface)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            <span>Living Crafts</span>
+            <span>{isHindi ? 'सजीव सांस्कृतिक शिल्प' : 'Living Crafts'}</span>
             <ChevronRight size={14} />
             <span style={{ color: 'var(--accent-indigo)', fontWeight: 600 }}>{product.craftName}</span>
           </div>
@@ -127,10 +128,12 @@ export const ProductDetailModal = ({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', color: 'var(--accent-olive)', fontWeight: 600, fontSize: '0.85rem' }}>
                 <ShieldCheck size={16} />
-                <span>Geographic Indication & Origin Tracking</span>
+                <span>{isHindi ? 'भौगोलिक उपदर्शन (GI) एवं मूल उद्गम' : 'Geographic Indication & Origin Tracking'}</span>
               </div>
               <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Certified genuine craft produced in {product.artisanLocation}. Sourced without middleman markups.
+                {isHindi 
+                  ? `${product.artisanLocation} में निर्मित प्रमाणित पारंपरिक शिल्प। बिचौलियों के बिना प्रत्यक्ष उपलब्ध।`
+                  : `Certified genuine craft produced in ${product.artisanLocation}. Sourced without middleman markups.`}
               </p>
             </div>
           </div>
@@ -191,7 +194,7 @@ export const ProductDetailModal = ({
                 ₹{product.price.toLocaleString('en-IN')}
               </span>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                (Inclusive of all artisan guild compensation)
+                {isHindi ? '(समस्त शिल्पी गिल्ड पारिश्रमिक सहित)' : '(Inclusive of all artisan guild compensation)'}
               </span>
             </div>
 
@@ -246,7 +249,7 @@ export const ProductDetailModal = ({
                     "{product.artisanStory}"
                   </p>
                   <div style={{ marginTop: '10px', fontSize: '0.82rem', color: 'var(--accent-rose)', fontWeight: 600, fontStyle: 'normal' }}>
-                    — Recorded in conversation with {product.artisanName}
+                    {isHindi ? `— ${product.artisanName} के साथ सीधी बातचीत में दर्ज` : `— Recorded in conversation with ${product.artisanName}`}
                   </div>
                 </div>
 
@@ -280,17 +283,17 @@ export const ProductDetailModal = ({
                     <div>
                       <div style={{ fontSize: '0.86rem', fontWeight: 600, color: '#1A3459', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <Volume2 size={14} color="#68793D" />
-                        <span>Listen to Artisan's Spoken Narrative</span>
+                        <span>{isHindi ? 'शिल्पी की आवाज़ में विवरण सुनें' : "Listen to Artisan's Spoken Narrative"}</span>
                       </div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                        Original living oral archive recorded directly in the artisan's voice
+                        {isHindi ? 'शिल्पकार की मूल आवाज़ में सजीव मौखिक अभिलेखागार' : "Original living oral archive recorded directly in the artisan's voice"}
                       </div>
                     </div>
                   </div>
                 )}
 
                 <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  <strong>Curatorial Note:</strong> {product.curatorNote}
+                  <strong>{isHindi ? 'क्यूरेटर समीक्षा:' : 'Curatorial Note:'}</strong> {product.curatorNote}
                 </div>
               </div>
             )}
@@ -301,13 +304,13 @@ export const ProductDetailModal = ({
                 <div className="archival-record-box" style={{ margin: 0 }}>
                   <div className="archival-header">
                     <ShieldCheck size={16} />
-                    <span>Peer-Reviewed Living Heritage Documentation</span>
+                    <span>{isHindi ? 'विशेषज्ञ प्रमाणित सजीव सांस्कृतिक दस्तावेज़' : 'Peer-Reviewed Living Heritage Documentation'}</span>
                   </div>
                   <p style={{ fontSize: '0.96rem', lineHeight: 1.65, color: 'var(--text-primary)', marginBottom: '12px' }}>
                     {product.culturalContext}
                   </p>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Documentation preserved in Aaroh Cultural Archives. Separate from artisan subjective claims.
+                    {isHindi ? 'आरोह सांस्कृतिक अभिलेखागार में संरक्षित दस्तावेज़।' : 'Documentation preserved in Aaroh Cultural Archives. Separate from artisan subjective claims.'}
                   </p>
                 </div>
               </div>
@@ -335,9 +338,13 @@ export const ProductDetailModal = ({
               </div>
 
               <div>
-                <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.78rem' }}>Fulfillment Model</span>
+                <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.78rem' }}>
+                  {isHindi ? 'आपूर्ति मॉडल' : 'Fulfillment Model'}
+                </span>
                 <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {product.readyMade ? "Ready-made (Ships in 48h)" : `Made to order (${product.leadTimeDays} days)`}
+                  {isHindi 
+                    ? (product.readyMade ? "तैयार शिल्प (48 घंटे में प्रेषण)" : `ऑर्डर पर निर्माण (${product.leadTimeDays} दिन)`)
+                    : (product.readyMade ? "Ready-made (Ships in 48h)" : `Made to order (${product.leadTimeDays} days)`)}
                 </span>
               </div>
 

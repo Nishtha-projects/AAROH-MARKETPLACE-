@@ -66,7 +66,11 @@ export const ArtisanDashboard = ({
   onUpdateOrderStatus,
   onOpenRecognition
 }) => {
-  const t = (k) => getTranslation(lang, k);
+  const t = (k, fallback) => {
+    const val = getTranslation(lang, k);
+    return (val && val !== k) ? val : (fallback || k);
+  };
+  const isHindi = lang === 'hi' || lang === 'mai';
 
   // Active view: 'overview' | 'new-listing' | 'listings' | 'orders' | 'enquiries' | 'calendar' | 'notes'
   const [activeView, setActiveView] = useState('overview');
@@ -103,10 +107,12 @@ export const ArtisanDashboard = ({
   const [interimTranscript, setInterimTranscript] = useState('');
   const [voiceVolume, setVoiceVolume] = useState(0);
   // Aaroh Saathi AI Advisor state
-  const [saathiMessages, setSaathiMessages] = useState([
+  const [saathiMessages, setSaathiMessages] = useState(() => [
     {
       sender: 'saathi',
-      text: 'Namaste Master Artisan! I am Aaroh Saathi, your dedicated AI craft advisor. I can help you with fair pricing calculations, GI tag certification steps, safe packaging for fragile shipments, or optimizing listing descriptions. How can I assist you today?'
+      text: (lang === 'hi' || lang === 'mai')
+        ? 'नमस्ते शिल्पकार जी! मैं आरोह साथी हूँ, आपका समर्पित AI शिल्प सलाहकार। मैं उचित मूल्य निर्धारण, GI टैग प्रमाणन, सुरक्षित पार्सल पैकिंग, अथवा शिल्प विवरण सुधारने में आपकी सहायता कर सकता हूँ। आज मैं आपकी क्या सहायता करूँ?'
+        : 'Namaste Master Artisan! I am Aaroh Saathi, your dedicated AI craft advisor. I can help you with fair pricing calculations, GI tag certification steps, safe packaging for fragile shipments, or optimizing listing descriptions. How can I assist you today?'
     }
   ]);
   const [saathiInput, setSaathiInput] = useState('');
@@ -303,7 +309,8 @@ export const ArtisanDashboard = ({
         materials: draftFields.materials?.value || '',
         dimensions: draftFields.dimensions?.value || '',
         costInputs,
-        finalArtisanPrice
+        finalArtisanPrice,
+        language: lang
       };
       const res = await callArtisanAdvisorAPI(advisorPayload);
       setSaathiMessages(prev => [
@@ -311,7 +318,7 @@ export const ArtisanDashboard = ({
         { 
           sender: 'saathi', 
           category: res.category,
-          text: res.reply || 'Guidance formulated based on National Crafts Council benchmarks.',
+          text: res.reply || (isHindi ? 'राष्ट्रीय शिल्प परिषद मानकों के आधार पर मार्गदर्शन तैयार किया गया।' : 'Guidance formulated based on National Crafts Council benchmarks.'),
           tip: res.artisanTip
         }
       ]);
@@ -320,9 +327,13 @@ export const ArtisanDashboard = ({
         ...prev, 
         { 
           sender: 'saathi', 
-          category: 'Studio Pricing & Guidance',
-          text: `Based on your studio settings (₹${costInputs.rawMaterialCost || 1200} materials + ${costInputs.laborHours || 36}h labor @ ₹${costInputs.hourlyFairWage || 150}/hr + ₹${costInputs.packagingAndCourier || 450} packaging), your recommended fair price is ₹${finalArtisanPrice || 8400}. Aaroh guarantees 100% direct payout without middleman cuts.`,
-          tip: 'Ask specific questions on GI certification, packaging, natural dyes, or export for tailored guidance.'
+          category: isHindi ? 'स्टूडियो मूल्य निर्धारण एवं मार्गदर्शन' : 'Studio Pricing & Guidance',
+          text: isHindi
+            ? `आपकी स्टूडियो लागत गणना (₹${costInputs.rawMaterialCost || 1200} सामग्री + ${costInputs.laborHours || 36} घंटे श्रम @ ₹${costInputs.hourlyFairWage || 150}/घंटा + ₹${costInputs.packagingAndCourier || 450} सुरक्षित पैकिंग) के अनुसार, आपकी अनुशंसित अंतिम कीमत ₹${finalArtisanPrice || 8400} है। आरोह पर शून्य कमीशन के साथ 100% राशि सीधे आपके बैंक खाते में जमा की जाती है।`
+            : `Based on your studio settings (₹${costInputs.rawMaterialCost || 1200} materials + ${costInputs.laborHours || 36}h labor @ ₹${costInputs.hourlyFairWage || 150}/hr + ₹${costInputs.packagingAndCourier || 450} packaging), your recommended fair price is ₹${finalArtisanPrice || 8400}. Aaroh guarantees 100% direct payout without middleman cuts.`,
+          tip: isHindi 
+            ? 'सुझाव: GI प्रमाणन, सुरक्षित पार्सल पैकिंग, प्राकृतिक रंग या निर्यात के बारे में कोई भी प्रश्न पूछें।'
+            : 'Ask specific questions on GI certification, packaging, natural dyes, or export for tailored guidance.'
         }
       ]);
     } finally {
@@ -631,14 +642,14 @@ export const ArtisanDashboard = ({
             {/* Navigation Links */}
             <nav className="responsive-dashboard-nav" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {[
-                { id: 'overview', label: 'Studio Overview', icon: Home },
-                { id: 'new-listing', label: 'Voice & AI Draft', icon: Mic, badge: 'Studio' },
-                { id: 'saathi', label: 'Aaroh Saathi (AI Advisor)', icon: Sparkles, badge: 'AI' },
-                { id: 'listings', label: 'Active Catalog', icon: Layers, count: products.length },
-                { id: 'orders', label: 'Received Orders', icon: Package, count: orders.length },
-                { id: 'enquiries', label: 'Guild Enquiries', icon: MessageSquare, count: enquiries.length },
-                { id: 'calendar', label: 'Batch Schedule', icon: Calendar },
-                { id: 'notes', label: 'Craft Recipes & Notes', icon: BookOpen }
+                { id: 'overview', label: isHindi ? 'स्टूडियो विवरण' : 'Studio Overview', icon: Home },
+                { id: 'new-listing', label: isHindi ? 'ध्वनि व AI आलेख' : 'Voice & AI Draft', icon: Mic, badge: isHindi ? 'स्टूडियो' : 'Studio' },
+                { id: 'saathi', label: isHindi ? 'आरोह साथी (AI सलाहकार)' : 'Aaroh Saathi (AI Advisor)', icon: Sparkles, badge: 'AI' },
+                { id: 'listings', label: isHindi ? 'सक्रिय शिल्प सूची' : 'Active Catalog', icon: Layers, count: products.length },
+                { id: 'orders', label: isHindi ? 'प्राप्त ऑर्डर' : 'Received Orders', icon: Package, count: orders.length },
+                { id: 'enquiries', label: isHindi ? 'ग्राहक पूछताछ' : 'Guild Enquiries', icon: MessageSquare, count: enquiries.length },
+                { id: 'calendar', label: isHindi ? 'कार्यशाला पंचांग' : 'Batch Schedule', icon: Calendar },
+                { id: 'notes', label: isHindi ? 'शिल्प नोट्स व नुस्खे' : 'Craft Recipes & Notes', icon: BookOpen }
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeView === item.id;
@@ -705,9 +716,11 @@ export const ArtisanDashboard = ({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, color: '#E2EFE5', marginBottom: '4px' }}>
               <span>🌾</span>
-              <span>Guild Wisdom of the Day</span>
+              <span>{isHindi ? 'दैनिक गिल्ड विचार' : 'Guild Wisdom of the Day'}</span>
             </div>
-            Sharad Ritu (Autumn): Ideal natural humidity for sun-curing Lokta paper and stabilizing indigo dye vats.
+            {isHindi 
+              ? 'शरद ऋतु: लोकता कागज़ सुखाने और नील के हंडों को स्थिर करने के लिए आदर्श प्राकृतिक आर्द्रता।'
+              : 'Sharad Ritu (Autumn): Ideal natural humidity for sun-curing Lokta paper and stabilizing indigo dye vats.'}
           </div>
 
           {/* Account Security Sanctuary Button */}
@@ -736,7 +749,7 @@ export const ArtisanDashboard = ({
                 }}
               >
                 <ShieldCheck size={14} color="#B6D1BD" />
-                <span>Security Sanctuary & Profile</span>
+                <span>{isHindi ? 'सुरक्षा एवं प्रोफ़ाइल' : 'Security Sanctuary & Profile'}</span>
               </button>
             </div>
           )}
@@ -759,7 +772,7 @@ export const ArtisanDashboard = ({
                   cursor: 'pointer'
                 }}
               >
-                Sign Out / बाहर निकलें
+                {isHindi ? 'लॉग आउट' : 'Sign Out'}
               </button>
             </div>
           )}
@@ -787,13 +800,13 @@ export const ArtisanDashboard = ({
             <div>
               <div style={{ fontSize: '0.8rem', color: '#7E8BA0', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Calendar size={13} />
-                <span>October 2026 • Sharad Season</span>
+                <span>{isHindi ? 'अक्टूबर 2026 • शरद ऋतु' : 'October 2026 • Sharad Season'}</span>
                 <span>•</span>
                 <Droplets size={13} />
-                <span>Humidity: 48% (Optimal for painting)</span>
+                <span>{isHindi ? 'आर्द्रता: 48% (चित्रकला के लिए अनुकूल)' : 'Humidity: 48% (Optimal for painting)'}</span>
               </div>
               <h2 style={{ fontSize: '1.4rem', color: '#1C2638', margin: '2px 0 0' }}>
-                Namaste, Dulari Devi!
+                {isHindi ? `नमस्ते, ${artisan?.name || 'दुलारी देवी'}!` : `Namaste, ${artisan?.name || 'Dulari Devi'}!`}
               </h2>
             </div>
 
@@ -804,7 +817,7 @@ export const ArtisanDashboard = ({
                 style={{ padding: '6px 14px', fontSize: '0.84rem' }}
               >
                 <HelpCircle size={14} />
-                <span>Guild Walkthrough</span>
+                <span>{isHindi ? 'गिल्ड मार्गदर्शिका' : 'Guild Walkthrough'}</span>
               </button>
 
               <button
@@ -813,7 +826,7 @@ export const ArtisanDashboard = ({
                 style={{ padding: '8px 18px', fontSize: '0.86rem' }}
               >
                 <PlusCircle size={15} />
-                <span>Add New Creation</span>
+                <span>{isHindi ? 'नया शिल्प जोड़ें' : 'Add New Creation'}</span>
               </button>
 
               <button className="modal-close-btn" onClick={onClose} aria-label="Close dialog">✕</button>
@@ -838,9 +851,9 @@ export const ArtisanDashboard = ({
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <span style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#68793D', fontWeight: 700 }}>
-                      Guild Standing
+                      {isHindi ? 'गिल्ड प्रतिष्ठा' : 'Guild Standing'}
                     </span>
-                    <span style={{ fontSize: '0.74rem', color: '#957F77' }}>Verified GI #125</span>
+                    <span style={{ fontSize: '0.74rem', color: '#957F77' }}>{isHindi ? 'सत्यापित GI #125' : 'Verified GI #125'}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
                     <span style={{ fontSize: '2.4rem', fontWeight: 700, color: '#1A3459', lineHeight: 1 }}>4.95</span>
@@ -853,7 +866,9 @@ export const ArtisanDashboard = ({
                     </div>
                   </div>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', margin: 0 }}>
-                    88 connoisseurs verified your authentic plant-dye certifications this season.
+                    {isHindi 
+                      ? 'इस मौसम में 88 कला-प्रेमियों ने आपके प्राकृतिक वानस्पतिक रंगों के प्रमाणन को सत्यापित किया।'
+                      : '88 connoisseurs verified your authentic plant-dye certifications this season.'}
                   </p>
                 </div>
 
@@ -867,22 +882,28 @@ export const ArtisanDashboard = ({
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <span style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#1A3459', fontWeight: 700 }}>
-                      Workshop Tasks
+                      {isHindi ? 'कार्यशाला कार्य' : 'Workshop Tasks'}
                     </span>
-                    <span className="badge badge-in-stock" style={{ fontSize: '0.7rem' }}>3 Pending</span>
+                    <span className="badge badge-in-stock" style={{ fontSize: '0.7rem' }}>{isHindi ? '3 लंबित' : '3 Pending'}</span>
                   </div>
                   <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.86rem' }}>
                     <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <input type="checkbox" defaultChecked />
-                      <span style={{ textDecoration: 'line-through', color: '#A0AEC0' }}>Grind madder root powder</span>
+                      <span style={{ textDecoration: 'line-through', color: '#A0AEC0' }}>
+                        {isHindi ? 'मजीठ की जड़ का चूर्ण पीसें' : 'Grind madder root powder'}
+                      </span>
                     </li>
                     <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <input type="checkbox" />
-                      <span>Dispatch Kalpavriksha piece to Bengaluru (FedEx)</span>
+                      <span>
+                        {isHindi ? 'कल्पवृक्ष कृति बेंगलुरु डिस्पैच करें (FedEx)' : 'Dispatch Kalpavriksha piece to Bengaluru (FedEx)'}
+                      </span>
                     </li>
                     <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <input type="checkbox" />
-                      <span>Review custom wedding commission from Pune</span>
+                      <span>
+                        {isHindi ? 'पुणे से प्राप्त कस्टम विवाह कृति अनुरोध की समीक्षा करें' : 'Review custom wedding commission from Pune'}
+                      </span>
                     </li>
                   </ul>
                 </div>
@@ -897,9 +918,9 @@ export const ArtisanDashboard = ({
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <span style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#C66376', fontWeight: 700 }}>
-                      Studio Snapshot
+                      {isHindi ? 'स्टूडियो छायाचित्र' : 'Studio Snapshot'}
                     </span>
-                    <span style={{ fontSize: '0.74rem', color: '#957F77' }}>Courtyard Work</span>
+                    <span style={{ fontSize: '0.74rem', color: '#957F77' }}>{isHindi ? 'आँगन का कार्य' : 'Courtyard Work'}</span>
                   </div>
                   <div style={{ height: '110px', borderRadius: 'var(--radius-sm)', overflow: 'hidden', marginBottom: '10px' }}>
                     <img 
@@ -909,7 +930,9 @@ export const ArtisanDashboard = ({
                     />
                   </div>
                   <div style={{ fontSize: '0.78rem', color: '#525E75' }}>
-                    Painting fine double line contours under the morning neem shade.
+                    {isHindi 
+                      ? 'सुबह नीम की छांव में महीन दोहरी रेखाओं का अंकन।'
+                      : 'Painting fine double line contours under the morning neem shade.'}
                   </div>
                 </div>
 
@@ -922,20 +945,20 @@ export const ArtisanDashboard = ({
                   boxShadow: 'var(--shadow-sm)'
                 }}>
                   <span style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: '#BF872E', fontWeight: 700, display: 'block', marginBottom: '12px' }}>
-                    Guild Living Mediums
+                    {isHindi ? 'गिल्ड के पारंपरिक साधन' : 'Guild Living Mediums'}
                   </span>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', textAlign: 'center' }}>
                     <div style={{ padding: '8px', backgroundColor: '#F8F4EB', borderRadius: 'var(--radius-sm)' }}>
                       <span style={{ fontSize: '20px' }}>📜</span>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>Lokta Paper</div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>{isHindi ? 'लोकता कागज़' : 'Lokta Paper'}</div>
                     </div>
                     <div style={{ padding: '8px', backgroundColor: '#F8F4EB', borderRadius: 'var(--radius-sm)' }}>
                       <span style={{ fontSize: '20px' }}>🌿</span>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>Plant Dyes</div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>{isHindi ? 'प्राकृतिक रंग' : 'Plant Dyes'}</div>
                     </div>
                     <div style={{ padding: '8px', backgroundColor: '#F8F4EB', borderRadius: 'var(--radius-sm)' }}>
                       <span style={{ fontSize: '20px' }}>🪶</span>
-                      <div style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>Bamboo Quill</div>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 600, marginTop: '2px' }}>{isHindi ? 'बाँस की कलम' : 'Bamboo Quill'}</div>
                     </div>
                   </div>
                 </div>
@@ -950,10 +973,12 @@ export const ArtisanDashboard = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1A3459', fontWeight: 700, fontSize: '0.88rem', marginBottom: '8px' }}>
                     <MapPin size={16} />
-                    <span>Ranti Craft Village, Mithila</span>
+                    <span>{isHindi ? 'रांटी शिल्प ग्राम, मिथिला' : 'Ranti Craft Village, Mithila'}</span>
                   </div>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', lineHeight: 1.5, margin: 0 }}>
-                    Registered Geographical Indication cluster. Direct rail transit via Madhubani junction.
+                    {isHindi 
+                      ? 'पंजीकृत भौगोलिक उपदर्शन (GI) समूह। मधुबनी जंक्शन से सीधा रेल संपर्क।'
+                      : 'Registered Geographical Indication cluster. Direct rail transit via Madhubani junction.'}
                   </p>
                 </div>
 
@@ -967,10 +992,12 @@ export const ArtisanDashboard = ({
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#68793D', fontWeight: 700, fontSize: '0.88rem', marginBottom: '8px' }}>
                     <BookOpen size={16} />
-                    <span>Ancient Ink Formula</span>
+                    <span>{isHindi ? 'प्राचीन स्याही सूत्र' : 'Ancient Ink Formula'}</span>
                   </div>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', lineHeight: 1.5, margin: 0 }}>
-                    Kajal (lamp soot) + Acacia gum binder + goat milk drop for lustre. Fades zero percent over centuries.
+                    {isHindi
+                      ? 'दीपक की कालिख + बबूल का गोंद + चमक के लिए बकरी का दूध। शताब्दियों तक अपरिवर्तित।'
+                      : 'Kajal (lamp soot) + Acacia gum binder + goat milk drop for lustre. Fades zero percent over centuries.'}
                   </p>
                 </div>
               </div>
@@ -992,17 +1019,19 @@ export const ArtisanDashboard = ({
                   <div>
                     <div className="craft-seal-badge" style={{ marginBottom: '6px' }}>
                       <Mic size={13} />
-                      <span>Oral Provenance & Fair Commerce</span>
+                      <span>{isHindi ? 'मौखिक धरोहर एवं न्यायपूर्ण व्यापार' : 'Oral Provenance & Fair Commerce'}</span>
                     </div>
                     <h3 style={{ fontSize: '1.35rem', color: '#1A3459', margin: 0, fontFamily: 'var(--font-serif)' }}>
-                      Voice-Powered Craft Listing & Oral Archive
+                      {isHindi ? 'वाणी आधारित शिल्प सूची एवं मौखिक अभिलेखागार' : 'Voice-Powered Craft Listing & Oral Archive'}
                     </h3>
                     <p style={{ fontSize: '0.86rem', color: '#7E8BA0', margin: '4px 0 0' }}>
-                      Speak in your own words and dialect. Aaroh transcribes your voice, drafts structured catalog fields, and calculates fair wages. You hold 100% review and approval control.
+                      {isHindi 
+                        ? 'अपनी भाषा व बोली में बोलें। आरोह आपकी वाणी को समझकर शिल्प विवरण तैयार करता है और उचित मूल्य की गणना करता है। पूर्ण नियंत्रण आपके पास रहता है।'
+                        : 'Speak in your own words and dialect. Aaroh transcribes your voice, drafts structured catalog fields, and calculates fair wages. You hold 100% review and approval control.'}
                     </p>
                   </div>
                   <span className="craft-seal-badge" style={{ backgroundColor: '#EEF3E4', color: '#68793D' }}>
-                    Artisan Consent Protected
+                    {isHindi ? 'शिल्पी सहमति संरक्षित' : 'Artisan Consent Protected'}
                   </span>
                 </div>
 
@@ -1023,10 +1052,10 @@ export const ArtisanDashboard = ({
                     <Globe size={18} color="var(--accent-indigo)" />
                     <div>
                       <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                        Select Spoken Tongue / भाषा चुनें:
+                        {isHindi ? 'अपनी बोली / भाषा चुनें:' : 'Select Spoken Tongue / भाषा चुनें:'}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        Voice recognition engine adapts to regional vocabulary and phonetics
+                        {isHindi ? 'आवाज़ पहचान प्रणाली क्षेत्रीय शब्दावली और उच्चारण के अनुकूल काम करती है' : 'Voice recognition engine adapts to regional vocabulary and phonetics'}
                       </div>
                     </div>
                   </div>
@@ -1082,7 +1111,9 @@ export const ArtisanDashboard = ({
                         }}
                       >
                         {isRecording ? <MicOff size={18} /> : <Mic size={18} />}
-                        <span>{isRecording ? "Stop Listening & Save Oral Record" : "Start Live Voice Recording"}</span>
+                        <span>{isRecording 
+                          ? (isHindi ? "सुनना रोकें और मौखिक रिकॉर्ड सहेजें" : "Stop Listening & Save Oral Record") 
+                          : (isHindi ? "सीधी आवाज़ रिकॉर्डिंग शुरू करें" : "Start Live Voice Recording")}</span>
                       </button>
 
                       {/* Live Volume Meter */}
@@ -1093,7 +1124,7 @@ export const ArtisanDashboard = ({
                             <div className="voice-meter-fill" style={{ width: `${voiceVolume}%` }} />
                           </div>
                           <span style={{ fontSize: '0.78rem', color: 'var(--accent-rose)', fontWeight: 600 }}>
-                            {voiceVolume}% Volume
+                            {voiceVolume}% {isHindi ? 'ध्वनि' : 'Volume'}
                           </span>
                         </div>
                       )}
@@ -1113,7 +1144,9 @@ export const ArtisanDashboard = ({
                         }}
                       >
                         <Wand2 size={15} />
-                        <span>{isExtracting ? "Analyzing Voice..." : "Extract Craft Fields with AI"}</span>
+                        <span>{isExtracting 
+                          ? (isHindi ? "वाणी का विश्लेषण हो रहा है..." : "Analyzing Voice...") 
+                          : (isHindi ? "AI से शिल्प विवरण निकालें" : "Extract Craft Fields with AI")}</span>
                       </button>
 
                       <button
@@ -1150,7 +1183,7 @@ export const ArtisanDashboard = ({
                   {/* Live Streaming Interim Transcript Box */}
                   {isRecording && interimTranscript && (
                     <div className="voice-interim-box" style={{ marginBottom: '14px' }}>
-                      <span style={{ fontWeight: 600, color: 'var(--accent-indigo)' }}>Live Audio Stream:</span>
+                      <span style={{ fontWeight: 600, color: 'var(--accent-indigo)' }}>{isHindi ? 'लाइव ऑडियो स्ट्रीम:' : 'Live Audio Stream:'}</span>
                       <span>"{interimTranscript}"</span>
                     </div>
                   )}
@@ -1159,10 +1192,10 @@ export const ArtisanDashboard = ({
                   <div style={{ marginBottom: '16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <label className="form-label" style={{ margin: 0 }}>
-                        Spoken Voice Transcript (Direct Oral Story):
+                        {isHindi ? 'मौखिक वाणी प्रतिलेख (आपकी सीधी शिल्प गाथा):' : 'Spoken Voice Transcript (Direct Oral Story):'}
                       </label>
                       <span style={{ fontSize: '0.78rem', color: '#7E8BA0' }}>
-                        You can manually refine or add words to your spoken story at any time.
+                        {isHindi ? 'आप किसी भी समय अपनी गाथा में शब्द जोड़ या बदल सकते हैं।' : 'You can manually refine or add words to your spoken story at any time.'}
                       </span>
                     </div>
                     <textarea
@@ -1170,7 +1203,7 @@ export const ArtisanDashboard = ({
                       value={voiceTranscript}
                       onChange={(e) => setVoiceTranscript(e.target.value)}
                       className="form-textarea"
-                      placeholder="Your spoken words will appear here in real-time as you speak into the microphone..."
+                      placeholder={isHindi ? "जैसे ही आप माइक्रोफ़ोन में बोलेंगे, आपके शब्द यहाँ वास्तविक समय में दिखाई देंगे..." : "Your spoken words will appear here in real-time as you speak into the microphone..."}
                       style={{ backgroundColor: '#FFF', lineHeight: 1.6 }}
                     />
                   </div>
@@ -1204,10 +1237,10 @@ export const ArtisanDashboard = ({
                       />
                       <div>
                         <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#1A3459' }}>
-                          Oral Archive Audio Captured Successfully
+                          {isHindi ? 'मौखिक अभिलेखागार ऑडियो सफलतापूर्वक सहेजा गया' : 'Oral Archive Audio Captured Successfully'}
                         </div>
                         <div style={{ fontSize: '0.74rem', color: '#68793D' }}>
-                          This audio clip will be embedded on the public product page so patrons can hear you narrate this piece.
+                          {isHindi ? 'यह ऑडियो क्लिप सार्वजनिक शिल्प पृष्ठ पर जोड़ी जाएगी ताकि ग्राहक आपकी आवाज़ सुन सकें।' : 'This audio clip will be embedded on the public product page so patrons can hear you narrate this piece.'}
                         </div>
                       </div>
                     </div>
@@ -1216,7 +1249,7 @@ export const ArtisanDashboard = ({
                   {/* Sample Oral Narrative Presets for Easy Evaluation */}
                   <div style={{ marginTop: '18px', paddingTop: '16px', borderTop: '1px solid #EBE4D5' }}>
                     <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#7E8BA0', marginBottom: '10px' }}>
-                      ⚡ No microphone handy? Try an authentic oral narrative preset:
+                      ⚡ {isHindi ? 'माइक्रोफ़ोन उपलब्ध नहीं है? एक प्रामाणिक मौखिक कथा आज़माएँ:' : 'No microphone handy? Try an authentic oral narrative preset:'}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       <button
@@ -1294,13 +1327,15 @@ export const ArtisanDashboard = ({
                     <div>
                       <div className="craft-seal-badge" style={{ marginBottom: '4px' }}>
                         <ImageIcon size={13} />
-                        <span>Artisan Visual Documentation</span>
+                        <span>{isHindi ? 'शिल्पी दृश्य प्रलेखन' : 'Artisan Visual Documentation'}</span>
                       </div>
                       <h4 style={{ fontSize: '1.05rem', color: '#1A3459', margin: 0, fontFamily: 'var(--font-serif)' }}>
-                        Product Photography & Natural Canvas Enhancer
+                        {isHindi ? 'शिल्प छायाचित्र एवं प्राकृतिक कैनवास संवर्द्धक' : 'Product Photography & Natural Canvas Enhancer'}
                       </h4>
                       <p style={{ fontSize: '0.8rem', color: '#7E8BA0', margin: '2px 0 0' }}>
-                        Upload real photographs (JPEG, PNG, WebP up to 5MB). Use client-side canvas contrast enhancement with side-by-side comparison.
+                        {isHindi 
+                          ? 'वास्तविक फ़ोटो अपलोड करें (JPEG, PNG, WebP 5MB तक)। स्पष्टता और प्राकृतिक रंग बढ़ाने के लिए उपयोग करें।'
+                          : 'Upload real photographs (JPEG, PNG, WebP up to 5MB). Use client-side canvas contrast enhancement with side-by-side comparison.'}
                       </p>
                     </div>
 
@@ -1320,7 +1355,9 @@ export const ArtisanDashboard = ({
                         style={{ padding: '8px 16px', fontSize: '0.84rem' }}
                       >
                         <ImageIcon size={15} />
-                        <span>{isUploadingPhoto ? "Validating & Uploading..." : "Upload Craft Photo"}</span>
+                        <span>{isUploadingPhoto 
+                          ? (isHindi ? "अपलोड हो रहा है..." : "Validating & Uploading...") 
+                          : (isHindi ? "शिल्प फ़ोटो अपलोड करें" : "Upload Craft Photo")}</span>
                       </button>
 
                       <button
@@ -1331,7 +1368,9 @@ export const ArtisanDashboard = ({
                         style={{ padding: '8px 16px', fontSize: '0.84rem', backgroundColor: '#1A3459' }}
                       >
                         <Wand2 size={15} />
-                        <span>{isEnhancingPhoto ? "Processing Canvas..." : "Enhance Contrast (Canvas)"}</span>
+                        <span>{isEnhancingPhoto 
+                          ? (isHindi ? "कैनवास प्रोसेस हो रहा है..." : "Processing Canvas...") 
+                          : (isHindi ? "कैनवास संवर्द्धन करें" : "Enhance Contrast (Canvas)")}</span>
                       </button>
                     </div>
                   </div>
@@ -1359,12 +1398,12 @@ export const ArtisanDashboard = ({
                       border: '1px solid #D5C5B2'
                     }}>
                       <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#1A3459', marginBottom: '12px' }}>
-                        Side-by-Side Verification: Original vs Canvas Auto-Enhanced
+                        {isHindi ? 'तुलनात्मक सत्यापन: मूल फ़ोटो बनाम स्वतः संवर्द्धित' : 'Side-by-Side Verification: Original vs Canvas Auto-Enhanced'}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '14px' }}>
                         <div>
                           <div style={{ fontSize: '0.78rem', color: '#7E8BA0', fontWeight: 600, marginBottom: '6px' }}>
-                            Original Capture
+                            {isHindi ? 'मूल छायाचित्र' : 'Original Capture'}
                           </div>
                           <img
                             src={originalPhoto}
@@ -1374,7 +1413,7 @@ export const ArtisanDashboard = ({
                         </div>
                         <div>
                           <div style={{ fontSize: '0.78rem', color: '#68793D', fontWeight: 600, marginBottom: '6px' }}>
-                            Canvas Auto-Contrast & Calibrated Dynamic Range
+                            {isHindi ? 'स्वतः संवर्द्धित एवं संतुलित रंग' : 'Canvas Auto-Contrast & Calibrated Dynamic Range'}
                           </div>
                           <img
                             src={enhancedPhoto}
@@ -1390,7 +1429,7 @@ export const ArtisanDashboard = ({
                           className="btn-secondary"
                           style={{ padding: '6px 14px', fontSize: '0.82rem' }}
                         >
-                          Keep Original Photo
+                          {isHindi ? 'मूल फ़ोटो रखें' : 'Keep Original Photo'}
                         </button>
                         <button
                           type="button"
@@ -1398,7 +1437,7 @@ export const ArtisanDashboard = ({
                           className="btn-primary"
                           style={{ padding: '6px 14px', fontSize: '0.82rem', backgroundColor: '#68793D' }}
                         >
-                          ✓ Accept Enhanced Photo
+                          {isHindi ? '✓ संवर्द्धित फ़ोटो स्वीकारें' : '✓ Accept Enhanced Photo'}
                         </button>
                       </div>
                     </div>
@@ -1411,10 +1450,10 @@ export const ArtisanDashboard = ({
                       />
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: '0.84rem', fontWeight: 600, color: '#1A3459' }}>
-                          Primary Listing Photograph
+                          {isHindi ? 'प्राथमिक सूचीबद्ध फ़ोटो' : 'Primary Listing Photograph'}
                         </div>
                         <div style={{ fontSize: '0.78rem', color: '#7E8BA0', marginTop: '2px' }}>
-                          This photograph will be presented on the public marketplace card and verified heritage seal certificates.
+                          {isHindi ? 'यह फ़ोटो सार्वजनिक बाज़ार कार्ड और सत्यापित शिल्प प्रमाणपत्रों पर दिखाई देगी।' : 'This photograph will be presented on the public marketplace card and verified heritage seal certificates.'}
                         </div>
                       </div>
                     </div>
@@ -1426,10 +1465,12 @@ export const ArtisanDashboard = ({
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
                     <div>
                       <h4 style={{ fontSize: '1.05rem', color: '#1A3459', margin: 0, fontFamily: 'var(--font-serif)' }}>
-                        Review Structured Fields (Artisan Human-in-the-Loop)
+                        {isHindi ? 'संरचित मापदंडों की समीक्षा करें (शिल्पी नियंत्रण)' : 'Review Structured Fields (Artisan Human-in-the-Loop)'}
                       </h4>
                       <p style={{ fontSize: '0.8rem', color: '#7E8BA0', margin: '2px 0 0' }}>
-                        All 7 parameters must be individually checked and approved before listing goes live.
+                        {isHindi 
+                          ? 'शिल्प प्रकाशित होने से पहले सभी 7 मापदंडों की व्यक्तिगत रूप से जाँच व पुष्टि आवश्यक है।'
+                          : 'All 7 parameters must be individually checked and approved before listing goes live.'}
                       </p>
                     </div>
 
@@ -1447,7 +1488,7 @@ export const ArtisanDashboard = ({
                         cursor: 'pointer'
                       }}
                     >
-                      ✓ Approve All 7 Fields
+                      {isHindi ? '✓ सभी 7 फ़ील्ड स्वीकृत करें' : '✓ Approve All 7 Fields'}
                     </button>
                   </div>
 
@@ -1488,7 +1529,9 @@ export const ArtisanDashboard = ({
                               }}
                             >
                               <Edit3 size={11} />
-                              <span>{f.editing ? "Done Editing" : "Edit"}</span>
+                              <span>{f.editing 
+                                ? (isHindi ? "संपादन पूर्ण" : "Done Editing") 
+                                : (isHindi ? "संपादित करें" : "Edit")}</span>
                             </button>
 
                             <button
@@ -1505,7 +1548,9 @@ export const ArtisanDashboard = ({
                                 cursor: 'pointer'
                               }}
                             >
-                              {f.approved ? "✓ Approved" : "Click to Approve"}
+                              {f.approved 
+                                ? (isHindi ? "✓ स्वीकृत" : "✓ Approved") 
+                                : (isHindi ? "स्वीकृति दें" : "Click to Approve")}
                             </button>
                           </div>
                         </div>
@@ -1539,7 +1584,7 @@ export const ArtisanDashboard = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', color: '#1A3459' }}>
                     <ShieldCheck size={18} color="var(--accent-olive)" />
                     <h4 style={{ fontSize: '1.05rem', margin: 0, fontFamily: 'var(--font-serif)' }}>
-                      Transparent Fair Wage Pricing Formula
+                      {isHindi ? 'पारदर्शी उचित पारिश्रमिक मूल्य सूत्र' : 'Transparent Fair Wage Pricing Formula'}
                     </h4>
                   </div>
 
@@ -1550,7 +1595,9 @@ export const ArtisanDashboard = ({
                     marginBottom: '18px'
                   }}>
                     <div style={{ backgroundColor: '#FFF', padding: '12px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid #EBE4D5' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#7E8BA0', textTransform: 'uppercase' }}>Direct Raw Materials</div>
+                      <div style={{ fontSize: '0.74rem', color: '#7E8BA0', textTransform: 'uppercase' }}>
+                        {isHindi ? 'प्रत्यक्ष कच्चा माल' : 'Direct Raw Materials'}
+                      </div>
                       <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#1A3459' }}>
                         ₹{costInputs.rawMaterialCost.toLocaleString('en-IN')}
                       </div>
@@ -1558,22 +1605,26 @@ export const ArtisanDashboard = ({
 
                     <div style={{ backgroundColor: '#FFF', padding: '12px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid #EBE4D5' }}>
                       <div style={{ fontSize: '0.74rem', color: '#7E8BA0', textTransform: 'uppercase' }}>
-                        Artisan Labor Hours
+                        {isHindi ? 'शिल्पकार श्रम घंटे' : 'Artisan Labor Hours'}
                       </div>
                       <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#1A3459' }}>
-                        {costInputs.laborHours} hrs @ ₹{costInputs.hourlyFairWage}/hr
+                        {costInputs.laborHours} {isHindi ? 'घंटे @ ₹' : 'hrs @ ₹'}{costInputs.hourlyFairWage}{isHindi ? '/घंटा' : '/hr'}
                       </div>
                     </div>
 
                     <div style={{ backgroundColor: '#FFF', padding: '12px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid #EBE4D5' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#7E8BA0', textTransform: 'uppercase' }}>Protective Packaging & Transit</div>
+                      <div style={{ fontSize: '0.74rem', color: '#7E8BA0', textTransform: 'uppercase' }}>
+                        {isHindi ? 'सुरक्षित पैकिंग व कूरियर' : 'Protective Packaging & Transit'}
+                      </div>
                       <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#1A3459' }}>
                         ₹{costInputs.packagingAndCourier.toLocaleString('en-IN')}
                       </div>
                     </div>
 
                     <div style={{ backgroundColor: '#EEF3E4', padding: '12px 14px', borderRadius: 'var(--radius-sm)', border: '1px solid #68793D' }}>
-                      <div style={{ fontSize: '0.74rem', color: '#68793D', textTransform: 'uppercase', fontWeight: 700 }}>Recommended Fair Band</div>
+                      <div style={{ fontSize: '0.74rem', color: '#68793D', textTransform: 'uppercase', fontWeight: 700 }}>
+                        {isHindi ? 'अनुशंसित उचित सीमा' : 'Recommended Fair Band'}
+                      </div>
                       <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#68793D' }}>
                         ₹{suggestedMinPrice.toLocaleString('en-IN')} – ₹{suggestedMaxPrice.toLocaleString('en-IN')}
                       </div>
@@ -1582,11 +1633,15 @@ export const ArtisanDashboard = ({
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', paddingTop: '12px', borderTop: '1px solid #EBE4D5' }}>
                     <div style={{ fontSize: '0.84rem', color: '#525E75', maxWidth: '520px' }}>
-                      Artisans set their own prices freely. Aaroh adds zero middleman markup — 100% of your chosen price reaches your guild bank account.
+                      {isHindi 
+                        ? 'शिल्पकार अपनी कीमत स्वयं तय करते हैं। आरोह पर शून्य कमीशन है — आपकी तय की गई कीमत का 100% सीधे आपके बैंक खाते में जाता है।'
+                        : 'Artisans set their own prices freely. Aaroh adds zero middleman markup — 100% of your chosen price reaches your guild bank account.'}
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <label style={{ fontSize: '0.9rem', color: '#1A3459', fontWeight: 700 }}>Final Listing Price (₹):</label>
+                      <label style={{ fontSize: '0.9rem', color: '#1A3459', fontWeight: 700 }}>
+                        {isHindi ? 'अंतिम सूचीबद्ध मूल्य (₹):' : 'Final Listing Price (₹):'}
+                      </label>
                       <input
                         type="number"
                         value={finalArtisanPrice}
@@ -1601,7 +1656,7 @@ export const ArtisanDashboard = ({
                 {/* Final Actions */}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '14px', flexWrap: 'wrap' }}>
                   <button className="btn-secondary" onClick={() => setActiveView('overview')}>
-                    Cancel & Return to Overview
+                    {isHindi ? 'रद्द करें एवं विवरण पर लौटें' : 'Cancel & Return to Overview'}
                   </button>
                   <button
                     type="button"
@@ -1610,7 +1665,9 @@ export const ArtisanDashboard = ({
                     disabled={isSavingDraft || isPublishing}
                     style={{ padding: '14px 24px', fontSize: '0.96rem', borderColor: '#BF872E', color: '#BF872E' }}
                   >
-                    <span>{isSavingDraft ? "Saving Draft..." : "Save as Draft"}</span>
+                    <span>{isSavingDraft 
+                      ? (isHindi ? "ड्राफ्ट सहेजा जा रहा है..." : "Saving Draft...") 
+                      : (isHindi ? "ड्राफ्ट के रूप में सहेजें" : "Save as Draft")}</span>
                   </button>
                   <button 
                     className="btn-primary" 
@@ -1619,7 +1676,9 @@ export const ArtisanDashboard = ({
                     style={{ padding: '14px 32px', fontSize: '0.96rem' }}
                   >
                     <CheckCircle2 size={18} />
-                    <span>{isPublishing ? "Publishing..." : "Publish to Aaroh Marketplace"}</span>
+                    <span>{isPublishing 
+                      ? (isHindi ? "प्रकाशित हो रहा है..." : "Publishing...") 
+                      : (isHindi ? "आरोह बाज़ार में प्रकाशित करें" : "Publish to Aaroh Marketplace")}</span>
                   </button>
                 </div>
               </div>
@@ -1635,30 +1694,40 @@ export const ArtisanDashboard = ({
               <div style={{ marginBottom: '20px' }}>
                 <span className="craft-seal-badge" style={{ marginBottom: '6px' }}>
                   <Sparkles size={13} />
-                  <span>Aaroh Saathi • Master Artisan AI Advisor</span>
+                  <span>{isHindi ? 'आरोह साथी • मास्टर शिल्पी AI सलाहकार' : 'Aaroh Saathi • Master Artisan AI Advisor'}</span>
                 </span>
                 <h3 style={{ fontSize: '1.4rem', color: '#1A3459', margin: '4px 0 0', fontFamily: 'var(--font-serif)' }}>
-                  Aaroh Saathi — Intelligent Craft & Livelihood Guide
+                  {isHindi ? 'आरोह साथी — बुद्धिमान शिल्प एवं आजीविका मार्गदर्शक' : 'Aaroh Saathi — Intelligent Craft & Livelihood Guide'}
                 </h3>
                 <p style={{ fontSize: '0.86rem', color: '#7E8BA0', margin: '4px 0 0' }}>
-                  Direct expert guidance on pricing formulas, GI tag legal certifications, safe ceramic/textile packaging, and export standards.
+                  {isHindi 
+                    ? 'उचित मूल्य निर्धारण, GI टैग प्रमाणन, सुरक्षित पैकेजिंग और निर्यात मानकों पर त्वरित विशेषज्ञ मार्गदर्शन।'
+                    : 'Direct expert guidance on pricing formulas, GI tag legal certifications, safe ceramic/textile packaging, and export standards.'}
                 </p>
               </div>
 
               {/* Quick Questions Carousel */}
               <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '12px', marginBottom: '16px' }}>
-                {[
-                  "What is my final recommended price?",
-                  "Can I offer a discount for bulk orders?",
-                  "How do I apply for a Geographical Indication (GI) tag?",
-                  "What packaging should I use to prevent breakage in courier?",
-                  "Natural pigment recipes for Madhubani colors",
-                  "How do I take high-quality listing photos with my phone?",
-                  "How does Aaroh pay me and handle buyer escrow?"
-                ].map((prompt, pIdx) => (
+                {(isHindi ? [
+                  { label: "मेरी अनुशंसित अंतिम कीमत क्या है?", query: "मेरी अनुशंसित अंतिम कीमत क्या है?" },
+                  { label: "क्या मैं थोक ऑर्डर पर छूट दे सकता हूँ?", query: "क्या मैं थोक ऑर्डर पर छूट दे सकता हूँ?" },
+                  { label: "मैं GI टैग के लिए कैसे आवेदन करूँ?", query: "मैं GI टैग के लिए कैसे आवेदन करूँ?" },
+                  { label: "पार्सल में टूट-फूट रोकने के लिए कैसी पैकिंग करूँ?", query: "पार्सल में टूट-फूट रोकने के लिए कैसी पैकिंग करूँ?" },
+                  { label: "मधुबनी प्राकृतिक रंगों के नुस्खे", query: "मधुबनी प्राकृतिक रंगों के नुस्खे" },
+                  { label: "फ़ोन से अच्छी फ़ोटो कैसे लें?", query: "फ़ोन से अच्छी फ़ोटो कैसे लें?" },
+                  { label: "आरोह मुझे भुगतान कैसे करता है?", query: "आरोह मुझे भुगतान कैसे करता है?" }
+                ] : [
+                  { label: "What is my final recommended price?", query: "What is my final recommended price?" },
+                  { label: "Can I offer a discount for bulk orders?", query: "Can I offer a discount for bulk orders?" },
+                  { label: "How do I apply for a Geographical Indication (GI) tag?", query: "How do I apply for a Geographical Indication (GI) tag?" },
+                  { label: "What packaging should I use to prevent breakage in courier?", query: "What packaging should I use to prevent breakage in courier?" },
+                  { label: "Natural pigment recipes for Madhubani colors", query: "Natural pigment recipes for Madhubani colors" },
+                  { label: "How do I take high-quality listing photos with my phone?", query: "How do I take high-quality listing photos with my phone?" },
+                  { label: "How does Aaroh pay me and handle buyer escrow?", query: "How does Aaroh pay me and handle buyer escrow?" }
+                ]).map((item, pIdx) => (
                   <button
                     key={pIdx}
-                    onClick={() => handleAskSaathi(prompt)}
+                    onClick={() => handleAskSaathi(item.query)}
                     style={{
                       whiteSpace: 'nowrap',
                       padding: '8px 14px',
@@ -1672,7 +1741,7 @@ export const ArtisanDashboard = ({
                       transition: 'all 0.15s ease'
                     }}
                   >
-                    💬 {prompt}
+                    💬 {item.label}
                   </button>
                 ))}
               </div>
@@ -1728,7 +1797,7 @@ export const ArtisanDashboard = ({
                   ))}
                   {isSaathiThinking && (
                     <div style={{ alignSelf: 'flex-start', padding: '10px 14px', backgroundColor: '#F5EFE6', borderRadius: '14px', fontSize: '0.82rem', color: '#7E8BA0' }}>
-                      Aaroh Saathi is consulting cultural heritage archives...
+                      {isHindi ? 'आरोह साथी सांस्कृतिक अभिलेखागार से परामर्श कर रहे हैं...' : 'Aaroh Saathi is consulting cultural heritage archives...'}
                     </div>
                   )}
                 </div>
@@ -1740,7 +1809,7 @@ export const ArtisanDashboard = ({
                     value={saathiInput}
                     onChange={(e) => setSaathiInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAskSaathi()}
-                    placeholder="Ask about pricing, GI certification, natural dye recipes, or packaging..."
+                    placeholder={isHindi ? 'मूल्य निर्धारण, GI प्रमाणन, प्राकृतिक रंग या पैकेजिंग के बारे में पूछें...' : 'Ask about pricing, GI certification, natural dye recipes, or packaging...'}
                     style={{
                       flex: 1,
                       padding: '10px 16px',
@@ -1765,7 +1834,7 @@ export const ArtisanDashboard = ({
                       opacity: (!saathiInput.trim() || isSaathiThinking) ? 0.6 : 1
                     }}
                   >
-                    Send
+                    {isHindi ? 'भेजें' : 'Send'}
                   </button>
                 </div>
               </div>
@@ -1776,14 +1845,18 @@ export const ArtisanDashboard = ({
             <div style={{ padding: '28px 32px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <div>
-                  <h3 style={{ fontSize: '1.3rem', color: '#1A3459', margin: 0 }}>Artisan Studio Catalog ({localProducts.length})</h3>
+                  <h3 style={{ fontSize: '1.3rem', color: '#1A3459', margin: 0 }}>
+                    {isHindi ? `शिल्पी स्टूडियो सूची (${localProducts.length})` : `Artisan Studio Catalog (${localProducts.length})`}
+                  </h3>
                   <p style={{ fontSize: '0.82rem', color: '#7E8BA0', margin: '4px 0 0' }}>
-                    Real-time SQLite database listings. Artisans can toggle between Published and Draft, or remove discontinued creations.
+                    {isHindi 
+                      ? 'रीयल-टाइम SQLite डेटाबेस। प्रकाशित एवं ड्राफ्ट के बीच बदलें अथवा अप्रचलित कलाकृतियाँ हटाएँ।'
+                      : 'Real-time SQLite database listings. Artisans can toggle between Published and Draft, or remove discontinued creations.'}
                   </p>
                 </div>
                 <button className="btn-primary" onClick={() => setActiveView('new-listing')} style={{ padding: '8px 18px', fontSize: '0.86rem' }}>
                   <PlusCircle size={15} />
-                  <span>New Listing</span>
+                  <span>{isHindi ? 'नया शिल्प' : 'New Listing'}</span>
                 </button>
               </div>
 
@@ -1808,13 +1881,15 @@ export const ArtisanDashboard = ({
                       <div>
                         <div style={{ fontSize: '0.76rem', color: '#BF872E', fontWeight: 600 }}>{item.craftName}</div>
                         <h4 style={{ fontSize: '1rem', margin: '2px 0 4px', color: '#1C2638' }}>{item.title}</h4>
-                        <div style={{ fontSize: '0.84rem', color: '#7E8BA0' }}>₹{Number(item.price).toLocaleString('en-IN')} • {item.availability || 'Direct Artisan Piece'}</div>
+                        <div style={{ fontSize: '0.84rem', color: '#7E8BA0' }}>
+                          ₹{Number(item.price).toLocaleString('en-IN')} • {item.availability || (isHindi ? 'प्रत्यक्ष शिल्पी कलाकृति' : 'Direct Artisan Piece')}
+                        </div>
                       </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <span className={item.status === 'Draft' ? 'badge badge-pending' : 'badge badge-in-stock'}>
-                        {item.status || 'Published'}
+                        {item.status === 'Draft' ? (isHindi ? 'ड्राफ्ट' : 'Draft') : (isHindi ? 'प्रकाशित' : (item.status || 'Published'))}
                       </span>
 
                       <button
@@ -1831,7 +1906,9 @@ export const ArtisanDashboard = ({
                           cursor: 'pointer'
                         }}
                       >
-                        {item.status === 'Draft' ? 'Publish Listing' : 'Unpublish (Draft)'}
+                        {item.status === 'Draft' 
+                          ? (isHindi ? 'शिल्प प्रकाशित करें' : 'Publish Listing') 
+                          : (isHindi ? 'अप्रकाशित (ड्राफ्ट)' : 'Unpublish (Draft)')}
                       </button>
 
                       <button
@@ -1852,7 +1929,7 @@ export const ArtisanDashboard = ({
                         title="Delete listing from database"
                       >
                         <Trash2 size={13} />
-                        <span>Delete</span>
+                        <span>{isHindi ? 'हटाएँ' : 'Delete'}</span>
                       </button>
                     </div>
                   </div>
@@ -1866,9 +1943,13 @@ export const ArtisanDashboard = ({
             <div style={{ padding: '28px 32px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <div>
-                  <h3 style={{ fontSize: '1.3rem', color: '#1A3459', margin: 0 }}>Received Orders ({localOrders.length})</h3>
+                  <h3 style={{ fontSize: '1.3rem', color: '#1A3459', margin: 0 }}>
+                    {isHindi ? `प्राप्त आदेश एवं प्रेषण (${localOrders.length})` : `Received Orders (${localOrders.length})`}
+                  </h3>
                   <p style={{ fontSize: '0.82rem', color: '#7E8BA0', margin: '4px 0 0' }}>
-                    Direct patron orders in escrow. Update fulfillment status as you dispatch packages.
+                    {isHindi 
+                      ? 'ग्राहकों के प्रत्यक्ष एस्क्रो-सुरक्षित ऑर्डर। पार्सल प्रेषित करते समय स्थिति अपडेट करें।'
+                      : 'Direct patron orders in escrow. Update fulfillment status as you dispatch packages.'}
                   </p>
                 </div>
               </div>
@@ -1886,9 +1967,13 @@ export const ArtisanDashboard = ({
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px', flexWrap: 'wrap', gap: '12px' }}>
                       <div>
-                        <span style={{ fontSize: '0.78rem', color: '#7E8BA0' }}>Order #{ord.id || ord.orderNumber} • {ord.date || ord.createdAt?.split('T')[0] || 'Recent'}</span>
-                        <h4 style={{ fontSize: '1.1rem', margin: '4px 0', color: '#1C2638' }}>{ord.productTitle || (ord.items && ord.items[0]?.title) || 'Living Craft Masterpiece'}</h4>
-                        <div style={{ fontSize: '0.86rem', color: '#525E75' }}>Customer: {ord.customerName} ({ord.customerCity || 'India'})</div>
+                        <span style={{ fontSize: '0.78rem', color: '#7E8BA0' }}>
+                          {isHindi ? 'ऑर्डर #' : 'Order #'}{ord.id || ord.orderNumber} • {ord.date || ord.createdAt?.split('T')[0] || (isHindi ? 'हाल ही में' : 'Recent')}
+                        </span>
+                        <h4 style={{ fontSize: '1.1rem', margin: '4px 0', color: '#1C2638' }}>{ord.productTitle || (ord.items && ord.items[0]?.title) || (isHindi ? 'सजीव शिल्प कृति' : 'Living Craft Masterpiece')}</h4>
+                        <div style={{ fontSize: '0.86rem', color: '#525E75' }}>
+                          {isHindi ? 'ग्राहक:' : 'Customer:'} {ord.customerName} ({ord.customerCity || (isHindi ? 'भारत' : 'India')})
+                        </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1A3459' }}>₹{Number(ord.amount || ord.totalAmount || 0).toLocaleString('en-IN')}</div>
@@ -1898,21 +1983,21 @@ export const ArtisanDashboard = ({
 
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingTop: '10px', borderTop: '1px solid #EBE4D5' }}>
                       <div style={{ fontSize: '0.82rem', color: '#7E8BA0' }}>
-                        Courier Tracking: <strong>{ord.trackingCode}</strong> • Escrow Protected
+                        {isHindi ? 'कूरियर ट्रैकिंग:' : 'Courier Tracking:'} <strong>{ord.trackingCode}</strong> • {isHindi ? 'एस्क्रो सुरक्षित' : 'Escrow Protected'}
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '0.78rem', color: '#7E8BA0' }}>Update Progress:</span>
+                        <span style={{ fontSize: '0.78rem', color: '#7E8BA0' }}>{isHindi ? 'प्रगति अपडेट करें:' : 'Update Progress:'}</span>
                         <select
                           value={ord.status}
                           onChange={(e) => handleOrderStatusUpdate(ord.id || ord.orderNumber, e.target.value)}
                           className="form-select"
                           style={{ width: 'auto', padding: '4px 8px', fontSize: '0.82rem', fontWeight: 600 }}
                         >
-                          <option value="Confirmed & Escrow Secured">Confirmed & Escrow Secured</option>
-                          <option value="In Production">In Production</option>
-                          <option value="Dispatched with Tracking">Dispatched with Tracking</option>
-                          <option value="Delivered & Escrow Released">Delivered & Escrow Released</option>
+                          <option value="Confirmed & Escrow Secured">{isHindi ? 'पुष्ट एवं एस्क्रो सुरक्षित' : 'Confirmed & Escrow Secured'}</option>
+                          <option value="In Production">{isHindi ? 'निर्माणधीन' : 'In Production'}</option>
+                          <option value="Dispatched with Tracking">{isHindi ? 'ट्रैकिंग सहित प्रेषित' : 'Dispatched with Tracking'}</option>
+                          <option value="Delivered & Escrow Released">{isHindi ? 'वितरित एवं भुगतान जारी' : 'Delivered & Escrow Released'}</option>
                         </select>
                       </div>
                     </div>
@@ -1925,7 +2010,9 @@ export const ArtisanDashboard = ({
           {/* VIEW 5: GUILD ENQUIRIES */}
           {activeView === 'enquiries' && (
             <div style={{ padding: '28px 32px' }}>
-              <h3 style={{ fontSize: '1.3rem', color: '#1A3459', marginBottom: '20px' }}>Customer Enquiries ({enquiries.length})</h3>
+              <h3 style={{ fontSize: '1.3rem', color: '#1A3459', marginBottom: '20px' }}>
+                {isHindi ? `ग्राहक पूछताछ (${enquiries.length})` : `Customer Enquiries (${enquiries.length})`}
+              </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {enquiries.map((enq) => (
                   <div
@@ -1943,7 +2030,9 @@ export const ArtisanDashboard = ({
                         <h4 style={{ fontSize: '1.05rem', margin: '6px 0 2px' }}>{enq.customerName}</h4>
                         <span style={{ fontSize: '0.8rem', color: '#BF872E', fontWeight: 600 }}>{enq.productTitle}</span>
                       </div>
-                      <span style={{ fontSize: '0.82rem', color: '#7E8BA0' }}>Contact: {enq.preferredContact}</span>
+                      <span style={{ fontSize: '0.82rem', color: '#7E8BA0' }}>
+                        {isHindi ? 'संपर्क माध्यम:' : 'Contact:'} {enq.preferredContact}
+                      </span>
                     </div>
                     <p style={{ backgroundColor: '#FAF5EB', padding: '12px', borderRadius: 'var(--radius-sm)', fontSize: '0.88rem', margin: '8px 0 0' }}>
                       "{enq.message}"
@@ -1959,12 +2048,18 @@ export const ArtisanDashboard = ({
             <div style={{ padding: '28px 32px' }}>
               <div style={{ backgroundColor: '#FFFDF9', padding: '28px', borderRadius: 'var(--radius-lg)', border: '1px solid #EBE4D5' }}>
                 <h3 style={{ fontSize: '1.3rem', color: '#1A3459', marginBottom: '12px' }}>
-                  {activeView === 'calendar' ? 'Craft Production & Drying Schedule' : 'Hereditary Notes & Natural Dye Formulas'}
+                  {activeView === 'calendar' 
+                    ? (isHindi ? 'शिल्प निर्माण एवं सुखाने का पंचांग' : 'Craft Production & Drying Schedule') 
+                    : (isHindi ? 'वंशानुगत शिल्प नोट्स एवं प्राकृतिक रंग नुस्खे' : 'Hereditary Notes & Natural Dye Formulas')}
                 </h3>
                 <p style={{ color: '#525E75', lineHeight: 1.6, fontSize: '0.94rem' }}>
                   {activeView === 'calendar' 
-                    ? "Schedule for Lokta paper sizing, sun-drying indigo dyed cloth, and Dokra lost-wax firing cycles based on local weather."
-                    : "Preserving family oral formulas: 100g acacia tree gum to 50g kajal soot, boiled in brass kettle for 25 minutes."
+                    ? (isHindi 
+                        ? 'स्थानीय मौसम के अनुसार लोकता कागज़ तैयार करने, नील से रंगे वस्त्र सुखाने, और ढोकरा लॉस्ट-वैक्स धातु भट्टी का चक्र।'
+                        : 'Schedule for Lokta paper sizing, sun-drying indigo dyed cloth, and Dokra lost-wax firing cycles based on local weather.')
+                    : (isHindi
+                        ? 'पारिवारिक मौखिक सूत्र: 100 ग्राम बबूल गोंद में 50 ग्राम काजल भस्म, पीतल के बर्तन में 25 मिनट तक उबालें।'
+                        : 'Preserving family oral formulas: 100g acacia tree gum to 50g kajal soot, boiled in brass kettle for 25 minutes.')
                   }
                 </p>
               </div>
@@ -1988,7 +2083,7 @@ export const ArtisanDashboard = ({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
               <div className="craft-seal-badge">
                 <HelpCircle size={13} />
-                <span>Artisan Onboarding Guide</span>
+                <span>{isHindi ? 'शिल्पी ऑनबोर्डिंग मार्गदर्शिका' : 'Artisan Onboarding Guide'}</span>
               </div>
               <button 
                 className="modal-close-btn" 
@@ -2000,10 +2095,12 @@ export const ArtisanDashboard = ({
             </div>
 
             <h3 style={{ fontSize: '1.5rem', color: '#1A3459', marginBottom: '8px', fontFamily: 'var(--font-serif)' }}>
-              Master Artisan Digital Guild Guide
+              {isHindi ? 'मास्टर शिल्पी डिजिटल गिल्ड गाइड' : 'Master Artisan Digital Guild Guide'}
             </h3>
             <p style={{ fontSize: '0.9rem', color: '#525E75', marginBottom: '24px', lineHeight: 1.6 }}>
-              Aaroh is built to respect your craft time. You don’t need to type in English or learn complex e-commerce interfaces.
+              {isHindi 
+                ? 'आरोह आपके शिल्प समय का सम्मान करता है। आपको अंग्रेजी टाइप करने या जटिल ई-कॉमर्स सीखने की आवश्यकता नहीं है।'
+                : 'Aaroh is built to respect your craft time. You don’t need to type in English or learn complex e-commerce interfaces.'}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' }}>
@@ -2023,10 +2120,12 @@ export const ArtisanDashboard = ({
                 }}>1</div>
                 <div>
                   <h4 style={{ fontSize: '0.96rem', margin: '0 0 4px', color: '#1C2638' }}>
-                    Speak in Your Mother Tongue
+                    {isHindi ? 'अपनी मातृभाषा में बोलें' : 'Speak in Your Mother Tongue'}
                   </h4>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', margin: 0, lineHeight: 1.5 }}>
-                    Tap the microphone and describe the piece in Hindi, Bengali, Tamil, Gujarati, or any regional tongue. Aaroh captures your voice and saves an oral audio snippet for patrons.
+                    {isHindi
+                      ? 'माइक दबाएं और हिन्दी, मैथिली, बांग्ला, तमिल या अपनी भाषा में शिल्प का वर्णन करें। आरोह आपकी वाणी को दर्ज करता है।'
+                      : 'Tap the microphone and describe the piece in Hindi, Bengali, Tamil, Gujarati, or any regional tongue. Aaroh captures your voice and saves an oral audio snippet for patrons.'}
                   </p>
                 </div>
               </div>
@@ -2047,10 +2146,12 @@ export const ArtisanDashboard = ({
                 }}>2</div>
                 <div>
                   <h4 style={{ fontSize: '0.96rem', margin: '0 0 4px', color: '#1C2638' }}>
-                    AI Drafts, You Approve
+                    {isHindi ? 'AI आलेख बनाएगा, आप स्वीकृत करेंगे' : 'AI Drafts, You Approve'}
                   </h4>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', margin: 0, lineHeight: 1.5 }}>
-                    The AI extracts the title, materials, dimensions, and techniques. It cannot publish without your explicit consent and approval on each field.
+                    {isHindi
+                      ? 'AI शीर्षक, सामग्री, आयाम और तकनीक निकालता है। आपकी स्पष्ट स्वीकृति के बिना यह कुछ भी प्रकाशित नहीं कर सकता।'
+                      : 'The AI extracts the title, materials, dimensions, and techniques. It cannot publish without your explicit consent and approval on each field.'}
                   </p>
                 </div>
               </div>
@@ -2071,10 +2172,12 @@ export const ArtisanDashboard = ({
                 }}>3</div>
                 <div>
                   <h4 style={{ fontSize: '0.96rem', margin: '0 0 4px', color: '#1C2638' }}>
-                    Transparent Fair Wage Formula
+                    {isHindi ? 'पारदर्शी उचित पारिश्रमिक सूत्र' : 'Transparent Fair Wage Formula'}
                   </h4>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', margin: 0, lineHeight: 1.5 }}>
-                    Input your labor hours and materials. Aaroh suggests a fair price band so you never undersell your heritage labor.
+                    {isHindi
+                      ? 'अपने श्रम के घंटे और सामग्री दर्ज करें। आरोह उचित मूल्य सीमा सुझाता है ताकि आपकी विरासत का उचित मूल्य मिले।'
+                      : 'Input your labor hours and materials. Aaroh suggests a fair price band so you never undersell your heritage labor.'}
                   </p>
                 </div>
               </div>
@@ -2095,10 +2198,12 @@ export const ArtisanDashboard = ({
                 }}>4</div>
                 <div>
                   <h4 style={{ fontSize: '0.96rem', margin: '0 0 4px', color: '#1C2638' }}>
-                    Direct Guild Payments & GI Protection
+                    {isHindi ? 'प्रत्यक्ष गिल्ड भुगतान एवं GI सुरक्षा' : 'Direct Guild Payments & GI Protection'}
                   </h4>
                   <p style={{ fontSize: '0.84rem', color: '#525E75', margin: 0, lineHeight: 1.5 }}>
-                    Funds are held in secure escrow and released directly to your verified bank account upon delivery, with your Geographical Indication certification attached.
+                    {isHindi
+                      ? 'धनराशि सुरक्षित एस्क्रो में रहती है और डिलीवरी पर सीधे आपके बैंक खाते में जमा होती है, आपके GI प्रमाणपत्र के साथ।'
+                      : 'Funds are held in secure escrow and released directly to your verified bank account upon delivery, with your Geographical Indication certification attached.'}
                   </p>
                 </div>
               </div>
@@ -2110,7 +2215,7 @@ export const ArtisanDashboard = ({
                 onClick={() => setShowTutorial(false)}
                 style={{ padding: '12px 28px', fontSize: '0.92rem' }}
               >
-                Got It • Enter Studio
+                {isHindi ? 'समझ गए • स्टूडियो में प्रवेश करें' : 'Got It • Enter Studio'}
               </button>
             </div>
           </div>
